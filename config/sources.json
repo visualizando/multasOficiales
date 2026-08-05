@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "sources": {
+    "flota": {
+      "path": "data/raw/flota_gcba.csv",
+      "format": "csv",
+      "original_name": "Listado de vehículos.xlsx - Flota GCBA.csv",
+      "description": "Padrón de vehículos oficiales del GCBA"
+    },
+    "anterior": {
+      "path": "data/raw/multas_corte_anterior.csv",
+      "format": "csv",
+      "original_name": "multas reporte - penalties.csv",
+      "extracted_at": null,
+      "description": "Primer corte disponible de multas"
+    },
+    "actual": {
+      "path": "data/raw/multas_corte_actual.xlsx",
+      "format": "xlsx",
+      "sheet": "Reporte Andy",
+      "original_name": "reporte_andy_tareas.xlsx",
+      "extracted_at": null,
+      "description": "Corte más reciente de multas"
+    }
+  }
+}
+
