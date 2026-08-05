@@ -22,6 +22,7 @@ PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 DATABASE_PATH = PROCESSED_DIR / "multas_oficiales.sqlite"
 SNAPSHOTS_EXPORT = PROCESSED_DIR / "multas_snapshots.csv.gz"
 EVOLUTION_EXPORT = PROCESSED_DIR / "multas_evolucion.csv.gz"
+IMPUTATIONS_EXPORT = PROCESSED_DIR / "imputaciones_detectadas.csv.gz"
 QUALITY_PATH = PROCESSED_DIR / "reporte_calidad.json"
 
 
@@ -183,6 +184,67 @@ def enrich_penalties(frame: pd.DataFrame, taxonomy: dict[str, Any]) -> pd.DataFr
     enriched["regla_grupo_principal"] = primary_rule.fillna("sin_regla")
     enriched["taxonomia_version"] = taxonomy["version"]
     return enriched
+
+
+def build_detected_offenses(
+    snapshots: pd.DataFrame, taxonomy: dict[str, Any]
+) -> pd.DataFrame:
+    base_columns = [
+        "snapshot",
+        "clave_acta",
+        "patente",
+        "nro_acta",
+        "universo_analisis",
+        "fecha_infraccion",
+        "descripcion",
+        "grupo_infraccion",
+        "grupos_infraccion_detectados",
+        "taxonomia_version",
+    ]
+    offenses = snapshots[base_columns].copy()
+    separator = taxonomy["separador_multietiqueta"]
+    offenses["grupo_detectado"] = offenses["grupos_infraccion_detectados"].str.split(
+        separator, regex=False
+    )
+    offenses = offenses.explode("grupo_detectado", ignore_index=True)
+    offenses["grupo_detectado"] = offenses["grupo_detectado"].str.strip()
+    offenses["es_grupo_principal"] = offenses["grupo_detectado"].eq(
+        offenses["grupo_infraccion"]
+    ).astype("int8")
+
+    rule_lookup = pd.DataFrame(
+        [
+            {
+                "grupo_detectado": rule["grupo"],
+                "regla_detectada": rule["id"],
+                "prioridad_regla": rule["prioridad"],
+            }
+            for rule in taxonomy["reglas"]
+        ]
+    ).sort_values("prioridad_regla").drop_duplicates("grupo_detectado")
+    offenses = offenses.merge(rule_lookup, on="grupo_detectado", how="left", validate="many_to_one")
+    offenses["regla_detectada"] = offenses["regla_detectada"].fillna("sin_regla")
+    offenses["prioridad_regla"] = pd.to_numeric(
+        offenses["prioridad_regla"], errors="coerce"
+    ).astype("Int64")
+
+    final_columns = [
+        "snapshot",
+        "clave_acta",
+        "patente",
+        "nro_acta",
+        "universo_analisis",
+        "fecha_infraccion",
+        "grupo_detectado",
+        "es_grupo_principal",
+        "regla_detectada",
+        "prioridad_regla",
+        "taxonomia_version",
+        "descripcion",
+    ]
+    return offenses[final_columns].sort_values(
+        ["snapshot", "clave_acta", "prioridad_regla"], na_position="last"
+    ).reset_index(drop=True)
 
 
 def load_fleet(source: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -486,6 +548,7 @@ def build_checks(
     vehicles: pd.DataFrame,
     snapshots: pd.DataFrame,
     evolution: pd.DataFrame,
+    offenses: pd.DataFrame,
     taxonomy: dict[str, Any],
 ) -> pd.DataFrame:
     fleet_plates = set(vehicles["patente"])
@@ -582,6 +645,41 @@ def build_checks(
         "<= 5% en Otros",
         "La taxonomía debe cubrir al menos 95% del universo editorial principal.",
     )
+    offense_key_columns = ["snapshot", "clave_acta", "grupo_detectado"]
+    add(
+        "imputaciones_unicas_por_acta_y_grupo",
+        not offenses.duplicated(offense_key_columns).any(),
+        int(offenses.duplicated(offense_key_columns).sum()),
+        0,
+        "Una acta puede tener varios grupos, pero no repetir el mismo grupo.",
+    )
+    represented_acts = offenses[["snapshot", "clave_acta"]].drop_duplicates()
+    add(
+        "todas_las_actas_tienen_imputacion",
+        len(represented_acts) == len(snapshots),
+        len(represented_acts),
+        len(snapshots),
+        "Toda acta debe producir al menos una imputación, incluyendo Otros.",
+    )
+    principal_counts = offenses.groupby(["snapshot", "clave_acta"])[
+        "es_grupo_principal"
+    ].sum()
+    invalid_principal = int(principal_counts.ne(1).sum())
+    add(
+        "una_imputacion_principal_por_acta",
+        invalid_principal == 0,
+        invalid_principal,
+        0,
+        "Cada acta debe conservar exactamente un grupo principal.",
+    )
+    monetary_columns = {"monto", "monto_original"} & set(offenses.columns)
+    add(
+        "imputaciones_sin_monto_repetido",
+        not monetary_columns,
+        sorted(monetary_columns),
+        [],
+        "Los montos permanecen únicamente en la tabla de actas.",
+    )
     return pd.DataFrame(checks)
 
 
@@ -624,6 +722,7 @@ def write_database(
     vehicles: pd.DataFrame,
     snapshots: pd.DataFrame,
     evolution: pd.DataFrame,
+    offenses: pd.DataFrame,
     rejected: pd.DataFrame,
     inventory: pd.DataFrame,
     checks: pd.DataFrame,
@@ -643,6 +742,9 @@ def write_database(
         sqlite_safe(vehicles).to_sql("vehiculos", connection, index=False, if_exists="replace")
         sqlite_safe(snapshots).to_sql("multas_snapshots", connection, index=False, if_exists="replace")
         sqlite_safe(evolution).to_sql("multas_evolucion", connection, index=False, if_exists="replace")
+        sqlite_safe(offenses).to_sql(
+            "imputaciones_detectadas", connection, index=False, if_exists="replace"
+        )
         sqlite_safe(rejected).to_sql("filas_rechazadas", connection, index=False, if_exists="replace")
         sqlite_safe(inventory).to_sql("fuentes", connection, index=False, if_exists="replace")
         checks.to_sql("controles_calidad", connection, index=False, if_exists="replace")
@@ -677,6 +779,12 @@ def write_database(
             CREATE INDEX ix_evolucion_ministerio ON multas_evolucion(ministerio);
             CREATE INDEX ix_evolucion_universo ON multas_evolucion(universo_analisis);
             CREATE INDEX ix_evolucion_grupo ON multas_evolucion(grupo_infraccion);
+            CREATE UNIQUE INDEX ux_imputaciones_clave_grupo
+                ON imputaciones_detectadas(snapshot, clave_acta, grupo_detectado);
+            CREATE INDEX ix_imputaciones_universo
+                ON imputaciones_detectadas(snapshot, universo_analisis);
+            CREATE INDEX ix_imputaciones_grupo
+                ON imputaciones_detectadas(snapshot, grupo_detectado);
 
             CREATE VIEW v_multas_actual AS
             SELECT m.*, v.marca, v.modelo, v.anio, v.tipo, v.ministerio
@@ -727,6 +835,22 @@ def write_database(
             FROM multas_evolucion
             GROUP BY universo_analisis, estado_comparacion;
 
+            CREATE VIEW v_imputaciones_caba_actual AS
+            SELECT i.*, v.marca, v.modelo, v.anio, v.tipo, v.ministerio
+            FROM imputaciones_detectadas AS i
+            LEFT JOIN vehiculos AS v USING (patente)
+            WHERE i.snapshot = 'actual' AND i.universo_analisis = 'caba_principal';
+
+            CREATE VIEW v_resumen_imputaciones_caba_actual AS
+            SELECT
+                grupo_detectado,
+                COUNT(*) AS actas_con_imputacion,
+                COUNT(DISTINCT patente) AS vehiculos,
+                SUM(es_grupo_principal) AS actas_con_grupo_principal
+            FROM imputaciones_detectadas
+            WHERE snapshot = 'actual' AND universo_analisis = 'caba_principal'
+            GROUP BY grupo_detectado;
+
             CREATE VIEW v_resumen_grupos_caba_actual AS
             SELECT
                 grupo_infraccion,
@@ -775,11 +899,15 @@ def write_database(
             "multas_evolucion": connection.execute(
                 "SELECT COUNT(*) FROM multas_evolucion"
             ).fetchone()[0],
+            "imputaciones_detectadas": connection.execute(
+                "SELECT COUNT(*) FROM imputaciones_detectadas"
+            ).fetchone()[0],
         }
         expected_counts = {
             "vehiculos": len(vehicles),
             "multas_snapshots": len(snapshots),
             "multas_evolucion": len(evolution),
+            "imputaciones_detectadas": len(offenses),
         }
         if db_counts != expected_counts:
             raise RuntimeError(
@@ -806,7 +934,8 @@ def main() -> None:
     snapshots = pd.concat([previous, current], ignore_index=True)
     rejected = pd.concat([previous_rejected, current_rejected], ignore_index=True)
     evolution = build_evolution(previous, current, vehicles)
-    checks = build_checks(vehicles, snapshots, evolution, taxonomy)
+    offenses = build_detected_offenses(snapshots, taxonomy)
+    checks = build_checks(vehicles, snapshots, evolution, offenses, taxonomy)
 
     stats = {
         "flota": fleet_stats,
@@ -825,6 +954,7 @@ def main() -> None:
         vehicles,
         snapshots,
         evolution,
+        offenses,
         rejected,
         inventory,
         checks,
@@ -835,6 +965,7 @@ def main() -> None:
     )
     write_csv_gzip(snapshots, SNAPSHOTS_EXPORT)
     write_csv_gzip(evolution, EVOLUTION_EXPORT)
+    write_csv_gzip(offenses, IMPUTATIONS_EXPORT)
 
     status_counts = evolution["estado_comparacion"].value_counts().to_dict()
     report = {
@@ -850,6 +981,14 @@ def main() -> None:
             "multas_anterior": int(len(previous)),
             "multas_actual": int(len(current)),
             "multas_snapshots": int(len(snapshots)),
+            "imputaciones_detectadas": int(len(offenses)),
+            "imputaciones_actual": int((offenses["snapshot"] == "actual").sum()),
+            "imputaciones_caba_actual": int(
+                (
+                    (offenses["snapshot"] == "actual")
+                    & (offenses["universo_analisis"] == "caba_principal")
+                ).sum()
+            ),
             "actas_union": int(len(evolution)),
             "filas_rechazadas_total": int(len(rejected)),
             "estados": {key: int(value) for key, value in status_counts.items()},
@@ -888,6 +1027,11 @@ def main() -> None:
     other_count = int(current_caba["grupo_infraccion"].eq(taxonomy["grupo_por_defecto"]).sum())
     print(f"  Universo CABA actual: {len(current_caba):,}")
     print(f"  Grupo Otros en CABA actual: {other_count:,} ({other_count / len(current_caba):.2%})")
+    current_caba_offenses = offenses.loc[
+        (offenses["snapshot"] == "actual")
+        & (offenses["universo_analisis"] == "caba_principal")
+    ]
+    print(f"  Imputaciones detectadas en CABA actual: {len(current_caba_offenses):,}")
     print(f"  SQLite: {DATABASE_PATH}")
 
 
