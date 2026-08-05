@@ -1,0 +1,101 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import data from "./data/dashboard-data.json";
+
+const nf = new Intl.NumberFormat("es-AR");
+const one = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
+type Vehicle = (typeof data.vehicles)[number];
+
+function shortMinistry(value: string) {
+  return value.includes(" - ") ? value.split(" - ")[0] : value;
+}
+
+function Kpi({ value, label, note }: { value: number | string; label: string; note: string }) {
+  return <article className="kpi-card"><span className="eyebrow">{label}</span><strong>{typeof value === "number" ? nf.format(value) : value}</strong><p>{note}</p></article>;
+}
+
+function HorizontalBars({ items }: { items: { name: string; acts: number }[] }) {
+  const max = Math.max(...items.map((item) => item.acts));
+  return <div className="bar-list">{items.map((item, index) => <div className="bar-row" key={item.name}>
+    <div className="bar-label"><span>{item.name}</span><b>{nf.format(item.acts)}</b></div>
+    <div className="bar-track"><span style={{ width: `${(item.acts / max) * 100}%`, animationDelay: `${index * 35}ms` }} /></div>
+  </div>)}</div>;
+}
+
+function MonthlyChart() {
+  const points = data.monthly;
+  const width = 900, height = 240, pad = 24;
+  const max = Math.max(...points.map((point) => point.acts));
+  const path = points.map((point, index) => {
+    const x = pad + (index / (points.length - 1)) * (width - pad * 2);
+    const y = height - pad - (point.acts / max) * (height - pad * 2);
+    return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const area = `${path} L${width - pad},${height - pad} L${pad},${height - pad} Z`;
+  const ticks = points.filter((_, index) => index % 12 === 0);
+  return <div className="chart-scroll"><svg className="line-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Actas vigentes por mes de infracción desde 2020">
+    <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e95a36" stopOpacity=".38"/><stop offset="1" stopColor="#e95a36" stopOpacity=".03"/></linearGradient></defs>
+    {[0.25, 0.5, 0.75, 1].map((tick) => <line key={tick} x1={pad} x2={width-pad} y1={height-pad-tick*(height-pad*2)} y2={height-pad-tick*(height-pad*2)} className="grid-line" />)}
+    <path d={area} fill="url(#area)"/><path d={path} className="trend-line"/>
+    {ticks.map((tick) => { const index = points.indexOf(tick); const x = pad + (index/(points.length-1))*(width-pad*2); return <text key={tick.month} x={x} y={height-4} textAnchor="middle" className="axis-label">{tick.month.slice(0,4)}</text>; })}
+  </svg></div>;
+}
+
+function RiskScatter({ vehicles }: { vehicles: Vehicle[] }) {
+  const width = 900, height = 410, padX = 58, padY = 34;
+  const maxActs = Math.max(...vehicles.map((vehicle) => vehicle.acts), 1);
+  const x = (acts: number) => padX + (Math.log10(acts + 1) / Math.log10(maxActs + 1)) * (width - padX * 2);
+  const y = (share: number) => height - padY - (share / 100) * (height - padY * 2);
+  const labels = [...vehicles].sort((a,b) => (b.acts*b.riskShare)-(a.acts*a.riskShare)).slice(0,6);
+  return <div className="chart-scroll"><svg className="scatter" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Vehículos según cantidad de actas y proporción de actas de riesgo">
+    {[0,25,50,75,100].map((tick) => <g key={tick}><line x1={padX} x2={width-padX} y1={y(tick)} y2={y(tick)} className="grid-line"/><text x={padX-10} y={y(tick)+4} textAnchor="end" className="axis-label">{tick}%</text></g>)}
+    {[1,10,100,1000].filter(t => t <= maxActs).map((tick) => <g key={tick}><line x1={x(tick)} x2={x(tick)} y1={padY} y2={height-padY} className="grid-line vertical"/><text x={x(tick)} y={height-8} textAnchor="middle" className="axis-label">{tick}</text></g>)}
+    {vehicles.map((vehicle) => <circle key={vehicle.plate} cx={x(vehicle.acts)} cy={y(vehicle.riskShare)} r={Math.min(4+Math.sqrt(vehicle.newActs)*.6,13)} className="scatter-dot"><title>{vehicle.plate}: {nf.format(vehicle.acts)} actas; {one.format(vehicle.riskShare)}% de riesgo; {nf.format(vehicle.newActs)} nuevas</title></circle>)}
+    {labels.map((vehicle,index) => <text key={vehicle.plate} x={x(vehicle.acts)+8} y={y(vehicle.riskShare)+(index%2?12:-7)} className="point-label">{vehicle.plate}</text>)}
+    <text x={width/2} y={height-1} textAnchor="middle" className="axis-title">Cantidad de actas (escala logarítmica)</text>
+    <text x="14" y={height/2} textAnchor="middle" transform={`rotate(-90 14 ${height/2})`} className="axis-title">Proporción con conductas de riesgo</text>
+  </svg></div>;
+}
+
+export default function Home() {
+  const [ministry, setMinistry] = useState("Todos");
+  const [groupMode, setGroupMode] = useState<"primary" | "detected">("primary");
+  const ministries = data.ministries.map((item) => item.ministry);
+  const vehicles = useMemo(() => ministry === "Todos" ? data.vehicles : data.vehicles.filter((item) => item.ministry === ministry), [ministry]);
+  const groupItems = groupMode === "primary" ? data.primaryGroups : data.detectedGroups.map((item) => ({ name: item.name, acts: item.acts, vehicles: 0 }));
+  const totalVisible = vehicles.reduce((sum, vehicle) => sum + vehicle.acts, 0);
+  const riskVisible = vehicles.reduce((sum, vehicle) => sum + vehicle.riskActs, 0);
+  const newVisible = vehicles.reduce((sum, vehicle) => sum + vehicle.newActs, 0);
+  const topVehicles = [...vehicles].slice(0,12);
+  const top10Share = 100*vehicles.slice(0,10).reduce((sum,v) => sum+v.acts,0)/Math.max(totalVisible,1);
+  const topGroup = data.primaryGroups[0];
+  const evolutionCaba = Object.fromEntries(data.evolution.filter(item => item.universe === "caba_principal").map(item => [item.status,item.acts]));
+
+  return <main>
+    <header className="hero"><nav><span className="brand-mark">MO</span><span>Multas oficiales / laboratorio de datos</span><span className="status"><i /> corte actual</span></nav>
+      <div className="hero-grid"><div><span className="kicker">Explorador preliminar · CABA</span><h1>¿Qué cuentan las multas de los vehículos oficiales?</h1><p className="lede">Una mesa de trabajo para detectar patrones, comparar organismos y encontrar los gráficos que merecen una producción final.</p></div>
+      <div className="hero-note"><span>Lectura editorial</span><strong>{one.format(100*data.kpis.currentCabaVehicles/data.kpis.fleetVehicles)}%</strong><p>de la flota tiene al menos un acta vigente en CABA.</p></div></div>
+    </header>
+
+    <section className="filter-strip"><label htmlFor="ministry">Filtrar vehículos por organismo</label><select id="ministry" value={ministry} onChange={(event) => setMinistry(event.target.value)}><option>Todos</option>{ministries.map((item) => <option key={item} value={item}>{item}</option>)}</select><div className="filter-result"><b>{nf.format(vehicles.length)}</b> vehículos · <b>{nf.format(totalVisible)}</b> actas</div></section>
+
+    <section className="dashboard-section kpis"><Kpi value={data.kpis.currentCabaActs} label="Actas vigentes" note="Corte actual, solo CABA"/><Kpi value={data.kpis.currentCabaVehicles} label="Vehículos alcanzados" note={`sobre una flota de ${nf.format(data.kpis.fleetVehicles)}`}/><Kpi value={data.kpis.newCabaActs} label="Actas nuevas" note="aparecen entre ambos cortes"/><Kpi value={data.kpis.noLongerVisibleCabaActs} label="Ya no visibles" note="no implica pago o anulación"/></section>
+
+    <section className="dashboard-section insight-row"><article><span>01</span><p><b>{topGroup.name}</b> representa {one.format(100*topGroup.acts/data.kpis.currentCabaActs)}% de las actas vigentes.</p></article><article><span>02</span><p>Los 10 vehículos con más actas concentran <b>{one.format(top10Share)}%</b>{ministry === "Todos" ? " del total" : " del organismo seleccionado"}.</p></article><article><span>03</span><p><b>{one.format(100*riskVisible/Math.max(totalVisible,1))}%</b> contiene alguna conducta del conjunto de riesgo exploratorio.</p></article></section>
+
+    <section className="dashboard-section two-columns"><article className="panel"><div className="panel-heading"><div><span className="section-number">01</span><h2>¿Qué infracciones se repiten?</h2></div><div className="segmented"><button className={groupMode === "primary" ? "active" : ""} onClick={() => setGroupMode("primary")}>Grupo principal</button><button className={groupMode === "detected" ? "active" : ""} onClick={() => setGroupMode("detected")}>Todas las imputaciones</button></div></div><p className="panel-note">{groupMode === "primary" ? "Cada acta se cuenta una sola vez." : "Una misma acta puede aparecer en más de un grupo; sirve para ver conductas concurrentes."}</p><HorizontalBars items={groupItems.slice(0,10)}/></article>
+      <article className="panel evolution-panel"><div className="panel-heading"><div><span className="section-number">02</span><h2>¿Qué cambió entre cortes?</h2></div></div><p className="panel-note">La ausencia en el segundo corte no permite distinguir pago, anulación u otra causa.</p><div className="flow"><div><span>Persisten</span><strong>{nf.format(evolutionCaba.persiste ?? 0)}</strong><i className="steady"/></div><div><span>Nuevas</span><strong>{nf.format(evolutionCaba.nueva ?? 0)}</strong><i className="up"/></div><div><span>Ya no visibles</span><strong>{nf.format(evolutionCaba.ya_no_visible ?? 0)}</strong><i className="down"/></div></div><div className="outside-box"><span>Universo aparte</span><strong>{nf.format(data.kpis.currentOutsideActs)} actas fuera de CABA</strong><p>Se muestran como dato exploratorio porque la cobertura entre cortes no es suficientemente estable.</p></div></article>
+    </section>
+
+    <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">03</span><h2>Mapa de riesgo por vehículo</h2></div><div className="legend"><i/> tamaño = actas nuevas</div></div><p className="panel-note">Arriba: mayor proporción de actas con conductas de riesgo. A la derecha: más actas. Pasá el cursor por cada punto.</p><RiskScatter vehicles={vehicles}/><div className="method-note"><b>Indicador provisional.</b> {data.meta.riskCaveat}</div></section>
+
+    <section className="dashboard-section two-columns uneven"><article className="panel"><div className="panel-heading"><div><span className="section-number">04</span><h2>Organismos: volumen y tasa</h2></div></div><p className="panel-note">La tasa por vehículo de flota evita premiar o castigar automáticamente a los organismos más grandes.</p><div className="ministry-table"><div className="table-head"><span>Organismo</span><span>Actas</span><span>Por vehículo</span><span>% riesgo</span></div>{data.ministries.map((item) => <button key={item.ministry} onClick={() => setMinistry(item.ministry)} className={ministry === item.ministry ? "selected" : ""}><span><b>{shortMinistry(item.ministry)}</b><small>{item.fleetVehicles} móviles</small></span><span>{nf.format(item.acts)}</span><span>{one.format(item.actsPerFleetVehicle)}</span><span>{one.format(item.riskShare)}%</span></button>)}</div></article>
+      <article className="panel rank-panel"><div className="panel-heading"><div><span className="section-number">05</span><h2>Vehículos para mirar</h2></div></div><p className="panel-note">Ranking por cantidad de actas dentro del filtro activo.</p><ol>{topVehicles.map((vehicle) => <li key={vehicle.plate}><span>{vehicle.plate}<small>{shortMinistry(vehicle.ministry)}</small></span><b>{nf.format(vehicle.acts)}</b><em>{one.format(vehicle.riskShare)}% riesgo</em></li>)}</ol></article>
+    </section>
+
+    <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">06</span><h2>Cuándo ocurrieron las actas que siguen vigentes</h2></div><span className="legend">2020—2026</span></div><p className="panel-note">Es fecha de infracción, no fecha de consulta. Los meses recientes pueden estar incompletos.</p><MonthlyChart/></section>
+
+    <footer><div><b>Multas oficiales</b><p>Dashboard exploratorio para decidir enfoques, métricas y visualizaciones finales.</p></div><div><b>Criterio</b><p>La unidad principal es el acta. Las imputaciones múltiples se analizan aparte y los montos no se duplican.</p></div><div><b>Filtro activo</b><p>{ministry === "Todos" ? "Toda la flota oficial" : ministry} · {nf.format(newVisible)} actas nuevas.</p></div></footer>
+  </main>;
+}

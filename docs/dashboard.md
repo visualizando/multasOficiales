@@ -1,0 +1,34 @@
+# Dashboard exploratorio
+
+El dashboard sirve como mesa de exploración previa a la producción gráfica de la nota. Su universo principal son las actas de CABA que aparecen en el corte actual.
+
+## Regeneración
+
+1. Ejecutar el pipeline principal para reconstruir `data/processed/multas_oficiales.sqlite`.
+2. Instalar una sola vez las dependencias dentro de `dashboard` con `npm install`.
+3. Ejecutar `scripts/build_dashboard.cmd`.
+
+El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados en `dashboard/app/data/dashboard-data.json`. No exporta descripciones ni filas individuales.
+
+## Gráficos incluidos
+
+- frecuencia por grupo principal y por todas las imputaciones detectadas;
+- evolución entre cortes: persiste, nueva y ya no visible;
+- scatter por vehículo: cantidad de actas versus proporción con conductas de riesgo;
+- comparación de organismos por volumen, actas por vehículo de flota y porcentaje de riesgo;
+- ranking de vehículos;
+- serie mensual según fecha de infracción.
+
+## Indicador de riesgo
+
+Es exploratorio, no una escala legal de gravedad. Cuenta actas que contienen al menos una imputación de estos grupos: velocidad; semáforos y cruces ferroviarios; peatones y prioridad de paso; celular y otras distracciones; cinturón y casco; alcohol y drogas; maniobras y conducción riesgosa.
+
+La definición está centralizada en `RISK_GROUPS` dentro del exportador. Antes de publicar la nota conviene transformarla en una taxonomía versionada y justificar cada inclusión.
+
+## Precauciones editoriales
+
+- “Ya no visible” no equivale a pagada o anulada.
+- Fuera de CABA se muestra como universo exploratorio separado.
+- Los montos pertenecen al acta y nunca deben sumarse desde la tabla de imputaciones múltiples.
+- La serie temporal refleja la fecha de infracción de las actas aún vigentes, no el flujo mensual completo de nuevas infracciones.
+

@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+async function render() {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
+  const { default: worker } = await import(workerUrl.href);
+  return worker.fetch(new Request("http://localhost/", { headers: { accept: "text/html" } }), {
+    ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
+  }, { waitUntil() {}, passThroughOnException() {} });
+}
+
+test("renderiza el explorador de multas", async () => {
+  const response = await render();
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+  const html = await response.text();
+  assert.match(html, /Multas oficiales — explorador de datos/i);
+  assert.match(html, /¿Qué cuentan las multas de los vehículos oficiales\?/i);
+  assert.match(html, /49\.648/);
+  assert.match(html, /Mapa de riesgo por vehículo/i);
+  assert.doesNotMatch(html, /Your site is taking shape|Building your site/i);
+});
+
+test("el export agregado conserva las invariantes principales", async () => {
+  const payload = JSON.parse(await readFile(new URL("../app/data/dashboard-data.json", import.meta.url), "utf8"));
+  const primaryTotal = payload.primaryGroups.reduce((sum, item) => sum + item.acts, 0);
+  const vehicleTotal = payload.vehicles.reduce((sum, item) => sum + item.acts, 0);
+  assert.equal(primaryTotal, payload.kpis.currentCabaActs);
+  assert.equal(vehicleTotal, payload.kpis.currentCabaActs);
+  assert.equal(new Set(payload.vehicles.map((item) => item.plate)).size, payload.vehicles.length);
+  assert.ok(payload.vehicles.every((item) => item.riskShare >= 0 && item.riskShare <= 100));
+  assert.ok(payload.vehicles.every((item) => item.newActs <= item.acts));
+});

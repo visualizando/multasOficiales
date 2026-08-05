@@ -1,0 +1,161 @@
+"""Exporta agregados del SQLite para el dashboard exploratorio.
+
+No publica filas individuales ni descripciones: solamente tablas resumen.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+from pathlib import Path
+
+
+RISK_GROUPS = {
+    "Velocidad",
+    "Semáforos y cruces ferroviarios",
+    "Peatones y prioridad de paso",
+    "Celular y otras distracciones",
+    "Cinturón y casco",
+    "Alcohol y drogas",
+    "Maniobras y conducción riesgosa",
+}
+
+
+def rows(connection: sqlite3.Connection, sql: str, params: tuple = ()) -> list[dict]:
+    cursor = connection.execute(sql, params)
+    columns = [column[0] for column in cursor.description]
+    return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+def scalar(connection: sqlite3.Connection, sql: str, params: tuple = ()):
+    return connection.execute(sql, params).fetchone()[0]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--db", type=Path, default=Path("data/processed/multas_oficiales.sqlite"))
+    parser.add_argument("--output", type=Path, default=Path("dashboard/app/data/dashboard-data.json"))
+    args = parser.parse_args()
+
+    connection = sqlite3.connect(args.db)
+    connection.row_factory = sqlite3.Row
+    risk_placeholders = ",".join("?" for _ in RISK_GROUPS)
+    risk_params = tuple(sorted(RISK_GROUPS))
+
+    kpis = {
+        "fleetVehicles": scalar(connection, "SELECT COUNT(*) FROM vehiculos"),
+        "currentCabaActs": scalar(connection, "SELECT COUNT(*) FROM v_multas_caba_actual"),
+        "currentCabaVehicles": scalar(connection, "SELECT COUNT(DISTINCT patente) FROM v_multas_caba_actual"),
+        "currentOutsideActs": scalar(connection, "SELECT COUNT(*) FROM v_multas_fuera_caba_actual"),
+        "currentCabaImputations": scalar(connection, "SELECT COUNT(*) FROM v_imputaciones_caba_actual"),
+        "newCabaActs": scalar(connection, "SELECT COUNT(*) FROM multas_evolucion WHERE universo_analisis='caba_principal' AND estado_comparacion='nueva'"),
+        "noLongerVisibleCabaActs": scalar(connection, "SELECT COUNT(*) FROM multas_evolucion WHERE universo_analisis='caba_principal' AND estado_comparacion='ya_no_visible'"),
+    }
+
+    primary_groups = rows(connection, """
+        SELECT grupo_infraccion AS name, COUNT(*) AS acts,
+               COUNT(DISTINCT patente) AS vehicles
+        FROM v_multas_caba_actual
+        GROUP BY grupo_infraccion ORDER BY acts DESC
+    """)
+    detected_groups = rows(connection, """
+        SELECT grupo_detectado AS name, COUNT(*) AS imputations,
+               COUNT(DISTINCT clave_acta) AS acts
+        FROM v_imputaciones_caba_actual
+        GROUP BY grupo_detectado ORDER BY imputations DESC
+    """)
+
+    ministries = rows(connection, f"""
+        WITH fleet AS (
+          SELECT ministerio, COUNT(*) AS fleetVehicles FROM vehiculos GROUP BY ministerio
+        ), current AS (
+          SELECT ministerio, COUNT(*) AS acts, COUNT(DISTINCT patente) AS vehiclesWithActs,
+                 SUM(CASE WHEN clave_acta IN (
+                   SELECT DISTINCT clave_acta FROM v_imputaciones_caba_actual
+                   WHERE grupo_detectado IN ({risk_placeholders})
+                 ) THEN 1 ELSE 0 END) AS riskActs
+          FROM v_multas_caba_actual GROUP BY ministerio
+        )
+        SELECT f.ministerio AS ministry, f.fleetVehicles,
+               COALESCE(c.vehiclesWithActs,0) AS vehiclesWithActs,
+               COALESCE(c.acts,0) AS acts, COALESCE(c.riskActs,0) AS riskActs,
+               ROUND(1.0*COALESCE(c.acts,0)/f.fleetVehicles,2) AS actsPerFleetVehicle,
+               ROUND(100.0*COALESCE(c.riskActs,0)/NULLIF(c.acts,0),1) AS riskShare
+        FROM fleet f LEFT JOIN current c USING (ministerio)
+        ORDER BY acts DESC
+    """, risk_params)
+
+    evolution = rows(connection, """
+        SELECT universo_analisis AS universe, estado_comparacion AS status,
+               COUNT(*) AS acts, COUNT(DISTINCT patente) AS vehicles
+        FROM multas_evolucion GROUP BY 1,2 ORDER BY 1,2
+    """)
+
+    monthly = rows(connection, """
+        SELECT substr(fecha_infraccion,1,7) AS month, COUNT(*) AS acts,
+               COUNT(DISTINCT patente) AS vehicles
+        FROM v_multas_caba_actual
+        WHERE fecha_infraccion >= '2020-01-01'
+        GROUP BY 1 ORDER BY 1
+    """)
+
+    vehicles = rows(connection, f"""
+        WITH risk AS (
+          SELECT clave_acta, 1 AS isRisk
+          FROM v_imputaciones_caba_actual
+          WHERE grupo_detectado IN ({risk_placeholders})
+          GROUP BY clave_acta
+        ), new_acts AS (
+          SELECT clave_acta, 1 AS isNew FROM multas_evolucion
+          WHERE universo_analisis='caba_principal' AND estado_comparacion='nueva'
+        )
+        SELECT m.patente AS plate, m.ministerio AS ministry,
+               COUNT(*) AS acts, SUM(COALESCE(r.isRisk,0)) AS riskActs,
+               ROUND(100.0*SUM(COALESCE(r.isRisk,0))/COUNT(*),1) AS riskShare,
+               SUM(COALESCE(n.isNew,0)) AS newActs
+        FROM v_multas_caba_actual m
+        LEFT JOIN risk r USING (clave_acta)
+        LEFT JOIN new_acts n USING (clave_acta)
+        GROUP BY m.patente, m.ministerio
+        ORDER BY acts DESC
+    """, risk_params)
+
+    concentration = []
+    total_acts = sum(item["acts"] for item in vehicles)
+    cumulative = 0
+    for index, vehicle in enumerate(vehicles, start=1):
+        cumulative += vehicle["acts"]
+        if index <= 20 or index in {25, 50, 100, 250, 500, len(vehicles)}:
+            concentration.append({
+                "vehicles": index,
+                "acts": cumulative,
+                "share": round(100 * cumulative / total_acts, 1),
+            })
+
+    payload = {
+        "meta": {
+            "title": "Multas de vehículos oficiales — explorador",
+            "scope": "Actas vigentes en el corte actual, universo CABA",
+            "riskDefinition": sorted(RISK_GROUPS),
+            "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
+        },
+        "kpis": kpis,
+        "primaryGroups": primary_groups,
+        "detectedGroups": detected_groups,
+        "ministries": ministries,
+        "evolution": evolution,
+        "monthly": monthly,
+        "vehicles": vehicles,
+        "concentration": concentration,
+    }
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Dashboard exportado: {args.output} ({args.output.stat().st_size:,} bytes)")
+    connection.execute("PRAGMA optimize")
+    connection.close()
+
+
+if __name__ == "__main__":
+    main()
