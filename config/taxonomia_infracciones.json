@@ -1,0 +1,105 @@
+{
+  "version": "1.0.0",
+  "grupo_por_defecto": "Otros",
+  "separador_multietiqueta": " | ",
+  "reglas": [
+    {
+      "prioridad": 10,
+      "id": "velocidad",
+      "grupo": "Velocidad",
+      "patron": "velocidad",
+      "descripcion": "Excesos y límites reglamentarios de velocidad."
+    },
+    {
+      "prioridad": 20,
+      "id": "peajes",
+      "grupo": "Peajes y barreras de autopista",
+      "patron": "peaje|evadir pago|forzar barrera",
+      "descripcion": "Evasión de peaje o barreras de autopista."
+    },
+    {
+      "prioridad": 30,
+      "id": "circulacion_restringida",
+      "grupo": "Circulación restringida",
+      "patron": "carril|vias? prohib|zona.{0,30}prohib|prohib.{0,20}circular|contramano|sentido contrario|metrobus|premetro|ciclovia",
+      "descripcion": "Carriles, vías, zonas, horarios o sentidos de circulación prohibidos."
+    },
+    {
+      "prioridad": 40,
+      "id": "semaforos_cruces",
+      "grupo": "Semáforos y cruces ferroviarios",
+      "patron": "luz roja|semafor|paso a nivel|barrera.{0,30}paso",
+      "descripcion": "Luz roja, semáforos y barreras de pasos a nivel."
+    },
+    {
+      "prioridad": 50,
+      "id": "peatones_prioridad",
+      "grupo": "Peatones y prioridad de paso",
+      "patron": "senda peatonal|paso peaton|linea de frenado|prioridad de paso|ceder el paso",
+      "descripcion": "Senda peatonal, línea de detención y prioridad de paso."
+    },
+    {
+      "prioridad": 60,
+      "id": "celular_distracciones",
+      "grupo": "Celular y otras distracciones",
+      "patron": "celular|auricular|reproductor de video|mensaje de texto",
+      "descripcion": "Uso de celular, auriculares, video o mensajería al conducir."
+    },
+    {
+      "prioridad": 70,
+      "id": "cinturon_casco",
+      "grupo": "Cinturón y casco",
+      "patron": "cinturon|correaje|casco",
+      "descripcion": "Elementos de protección de ocupantes y motociclistas."
+    },
+    {
+      "prioridad": 80,
+      "id": "alcohol_drogas",
+      "grupo": "Alcohol y drogas",
+      "patron": "alcohol|alcoholemia|estupefac|droga",
+      "descripcion": "Conducción bajo efectos de alcohol o drogas y controles relacionados."
+    },
+    {
+      "prioridad": 90,
+      "id": "estacionamiento_detencion",
+      "grupo": "Estacionamiento y detención",
+      "patron": "estac|detencion irregular|doble fila|ochava|banquina",
+      "descripcion": "Estacionamiento, detención y obstrucción asociada."
+    },
+    {
+      "prioridad": 100,
+      "id": "maniobras_conduccion",
+      "grupo": "Maniobras y conducción riesgosa",
+      "patron": "maniobra|girar|giro|adelant|marcha atras|conduccion peligrosa|zigzag",
+      "descripcion": "Giros, adelantamientos y otras maniobras antirreglamentarias."
+    },
+    {
+      "prioridad": 110,
+      "id": "documentacion_identificacion",
+      "grupo": "Documentación e identificación",
+      "patron": "identificacion de conductor|placas? dominio|documentacion|licencia|cedula|seguro obligatorio|chapa.{0,20}patente",
+      "descripcion": "Identificación del conductor y documentación del vehículo."
+    },
+    {
+      "prioridad": 120,
+      "id": "estado_equipamiento",
+      "grupo": "Estado y equipamiento del vehículo",
+      "patron": "verificacion tecnica|\\bvtv\\b|neumatic|matafuego|parabrisas|espejo|equipamiento|luces reglamentarias",
+      "descripcion": "Condiciones técnicas y elementos obligatorios del vehículo."
+    },
+    {
+      "prioridad": 130,
+      "id": "carga_transporte",
+      "grupo": "Carga y transporte",
+      "patron": "exceso de peso|carga|dimensiones|ocupantes|transporte de pasajeros|mercaderia|habilitacion.{0,20}transporte",
+      "descripcion": "Carga, peso, dimensiones, pasajeros y habilitaciones de transporte."
+    },
+    {
+      "prioridad": 140,
+      "id": "administrativas",
+      "grupo": "Administrativas y otras obligaciones",
+      "patron": "gastos administrativo|derechos de oficina|requerimiento|comparecer|domicilio",
+      "descripcion": "Cargos administrativos u obligaciones no encuadradas en una conducta vial específica."
+    }
+  ]
+}

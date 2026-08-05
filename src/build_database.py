@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import os
 import re
@@ -44,7 +45,8 @@ JURISDICTION_MAP = {
 def ascii_key(value: Any) -> str | None:
     if pd.isna(value):
         return None
-    text = unicodedata.normalize("NFKD", str(value).strip())
+    decoded = html.unescape(str(value).strip())
+    text = unicodedata.normalize("NFKD", decoded)
     text = "".join(char for char in text if not unicodedata.combining(char))
     text = re.sub(r"\s+", " ", text).strip().upper()
     return text or None
@@ -124,7 +126,63 @@ def load_config() -> dict[str, Any]:
         if not path.is_file():
             raise FileNotFoundError(f"No existe la fuente declarada: {path}")
         source["absolute_path"] = path
+    taxonomy_path = (PROJECT_ROOT / config["taxonomy"]["path"]).resolve()
+    if not taxonomy_path.is_file():
+        raise FileNotFoundError(f"No existe la taxonomía declarada: {taxonomy_path}")
+    config["taxonomy"]["absolute_path"] = taxonomy_path
     return config
+
+
+def load_taxonomy(config: dict[str, Any]) -> tuple[dict[str, Any], pd.DataFrame]:
+    path: Path = config["taxonomy"]["absolute_path"]
+    with path.open("r", encoding="utf-8") as handle:
+        taxonomy = json.load(handle)
+    rules = sorted(taxonomy["reglas"], key=lambda rule: rule["prioridad"])
+    ids = [rule["id"] for rule in rules]
+    priorities = [rule["prioridad"] for rule in rules]
+    if len(ids) != len(set(ids)):
+        raise ValueError("La taxonomía contiene identificadores de regla duplicados")
+    if len(priorities) != len(set(priorities)):
+        raise ValueError("La taxonomía contiene prioridades duplicadas")
+    for rule in rules:
+        re.compile(rule["patron"])
+    taxonomy["reglas"] = rules
+    rules_frame = pd.DataFrame(rules)
+    rules_frame["taxonomia_version"] = taxonomy["version"]
+    return taxonomy, rules_frame
+
+
+def enrich_penalties(frame: pd.DataFrame, taxonomy: dict[str, Any]) -> pd.DataFrame:
+    enriched = frame.copy()
+    enriched["universo_analisis"] = enriched["jurisdiccion"].map(
+        lambda value: (
+            "caba_principal"
+            if ascii_key(value) == "CIUDAD AUTONOMA DE BUENOS AIRES"
+            else "fuera_caba_exploratorio"
+        )
+    )
+    default_group = taxonomy["grupo_por_defecto"]
+    separator = taxonomy["separador_multietiqueta"]
+    normalized = enriched["descripcion_normalizada"].fillna("")
+    primary = pd.Series(default_group, index=enriched.index, dtype="string")
+    detected = pd.Series("", index=enriched.index, dtype="string")
+    primary_rule = pd.Series(pd.NA, index=enriched.index, dtype="string")
+
+    for rule in taxonomy["reglas"]:
+        matches = normalized.str.contains(rule["patron"], regex=True, na=False)
+        first_match = matches & primary.eq(default_group)
+        primary.loc[first_match] = rule["grupo"]
+        primary_rule.loc[first_match] = rule["id"]
+        empty = matches & detected.eq("")
+        populated = matches & detected.ne("")
+        detected.loc[empty] = rule["grupo"]
+        detected.loc[populated] = detected.loc[populated] + separator + rule["grupo"]
+
+    enriched["grupo_infraccion"] = primary
+    enriched["grupos_infraccion_detectados"] = detected.mask(detected.eq(""), default_group)
+    enriched["regla_grupo_principal"] = primary_rule.fillna("sin_regla")
+    enriched["taxonomia_version"] = taxonomy["version"]
+    return enriched
 
 
 def load_fleet(source: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -333,6 +391,11 @@ def build_evolution(
         "patente",
         "nro_acta",
         "jurisdiccion",
+        "universo_analisis",
+        "grupo_infraccion",
+        "grupos_infraccion_detectados",
+        "regla_grupo_principal",
+        "taxonomia_version",
         "jurisdiccion_original",
         "fecha_infraccion",
         "monto",
@@ -363,6 +426,11 @@ def build_evolution(
         "patente",
         "nro_acta",
         "jurisdiccion",
+        "universo_analisis",
+        "grupo_infraccion",
+        "grupos_infraccion_detectados",
+        "regla_grupo_principal",
+        "taxonomia_version",
         "jurisdiccion_original",
         "fecha_infraccion",
         "monto",
@@ -397,6 +465,11 @@ def build_evolution(
         "tipo",
         "ministerio",
         "jurisdiccion",
+        "universo_analisis",
+        "grupo_infraccion",
+        "grupos_infraccion_detectados",
+        "regla_grupo_principal",
+        "taxonomia_version",
         "fecha_infraccion",
         "monto",
         "fecha_vencimiento",
@@ -413,6 +486,7 @@ def build_checks(
     vehicles: pd.DataFrame,
     snapshots: pd.DataFrame,
     evolution: pd.DataFrame,
+    taxonomy: dict[str, Any],
 ) -> pd.DataFrame:
     fleet_plates = set(vehicles["patente"])
     checks: list[dict[str, Any]] = []
@@ -475,6 +549,39 @@ def build_checks(
         sorted(valid_states),
         "No se interpreta ya_no_visible como pagada o anulada.",
     )
+    valid_universes = {"caba_principal", "fuera_caba_exploratorio"}
+    observed_universes = set(snapshots["universo_analisis"].dropna())
+    add(
+        "universos_de_analisis_validos",
+        observed_universes == valid_universes,
+        sorted(observed_universes),
+        sorted(valid_universes),
+        "CABA es el universo principal y el resto es exploratorio.",
+    )
+    valid_groups = {taxonomy["grupo_por_defecto"]} | {
+        rule["grupo"] for rule in taxonomy["reglas"]
+    }
+    observed_groups = set(snapshots["grupo_infraccion"].dropna())
+    add(
+        "grupos_de_infraccion_validos",
+        snapshots["grupo_infraccion"].notna().all() and observed_groups <= valid_groups,
+        sorted(observed_groups),
+        sorted(valid_groups),
+        "Cada acta debe tener exactamente un grupo principal válido.",
+    )
+    current_caba = snapshots.loc[
+        (snapshots["snapshot"] == "actual")
+        & (snapshots["universo_analisis"] == "caba_principal")
+    ]
+    other_count = int(current_caba["grupo_infraccion"].eq(taxonomy["grupo_por_defecto"]).sum())
+    other_rate = other_count / len(current_caba) if len(current_caba) else 1.0
+    add(
+        "cobertura_taxonomia_caba_actual",
+        other_rate <= 0.05,
+        f"{other_rate:.2%} ({other_count}/{len(current_caba)})",
+        "<= 5% en Otros",
+        "La taxonomía debe cubrir al menos 95% del universo editorial principal.",
+    )
     return pd.DataFrame(checks)
 
 
@@ -520,7 +627,10 @@ def write_database(
     rejected: pd.DataFrame,
     inventory: pd.DataFrame,
     checks: pd.DataFrame,
+    taxonomy_rules: pd.DataFrame,
     schema_version: str,
+    taxonomy: dict[str, Any],
+    taxonomy_path: Path,
 ) -> None:
     temporary = DATABASE_PATH.with_suffix(".sqlite.tmp")
     if temporary.exists():
@@ -536,10 +646,15 @@ def write_database(
         sqlite_safe(rejected).to_sql("filas_rechazadas", connection, index=False, if_exists="replace")
         sqlite_safe(inventory).to_sql("fuentes", connection, index=False, if_exists="replace")
         checks.to_sql("controles_calidad", connection, index=False, if_exists="replace")
+        taxonomy_rules.to_sql(
+            "taxonomia_infracciones", connection, index=False, if_exists="replace"
+        )
         metadata = pd.DataFrame(
             [
                 {
                     "schema_version": schema_version,
+                    "taxonomia_version": taxonomy["version"],
+                    "taxonomia_sha256": sha256_file(taxonomy_path),
                     "construido_utc": datetime.now(timezone.utc).isoformat(),
                     "pipeline": "src/build_database.py",
                 }
@@ -555,9 +670,13 @@ def write_database(
             CREATE INDEX ix_multas_snapshot_patente ON multas_snapshots(snapshot, patente);
             CREATE INDEX ix_multas_snapshot_fecha ON multas_snapshots(snapshot, fecha_infraccion);
             CREATE INDEX ix_multas_snapshot_jurisdiccion ON multas_snapshots(snapshot, jurisdiccion);
+            CREATE INDEX ix_multas_snapshot_universo ON multas_snapshots(snapshot, universo_analisis);
+            CREATE INDEX ix_multas_snapshot_grupo ON multas_snapshots(snapshot, grupo_infraccion);
             CREATE UNIQUE INDEX ux_evolucion_clave ON multas_evolucion(clave_acta);
             CREATE INDEX ix_evolucion_estado ON multas_evolucion(estado_comparacion);
             CREATE INDEX ix_evolucion_ministerio ON multas_evolucion(ministerio);
+            CREATE INDEX ix_evolucion_universo ON multas_evolucion(universo_analisis);
+            CREATE INDEX ix_evolucion_grupo ON multas_evolucion(grupo_infraccion);
 
             CREATE VIEW v_multas_actual AS
             SELECT m.*, v.marca, v.modelo, v.anio, v.tipo, v.ministerio
@@ -571,6 +690,22 @@ def write_database(
             LEFT JOIN vehiculos AS v USING (patente)
             WHERE m.snapshot = 'anterior';
 
+            CREATE VIEW v_multas_caba_actual AS
+            SELECT * FROM v_multas_actual
+            WHERE universo_analisis = 'caba_principal';
+
+            CREATE VIEW v_multas_caba_anterior AS
+            SELECT * FROM v_multas_anterior
+            WHERE universo_analisis = 'caba_principal';
+
+            CREATE VIEW v_multas_fuera_caba_actual AS
+            SELECT * FROM v_multas_actual
+            WHERE universo_analisis = 'fuera_caba_exploratorio';
+
+            CREATE VIEW v_multas_fuera_caba_anterior AS
+            SELECT * FROM v_multas_anterior
+            WHERE universo_analisis = 'fuera_caba_exploratorio';
+
             CREATE VIEW v_resumen_evolucion AS
             SELECT
                 estado_comparacion,
@@ -580,6 +715,28 @@ def write_database(
                 SUM(CASE WHEN monto IS NULL THEN 1 ELSE 0 END) AS actas_sin_monto
             FROM multas_evolucion
             GROUP BY estado_comparacion;
+
+            CREATE VIEW v_resumen_evolucion_universo AS
+            SELECT
+                universo_analisis,
+                estado_comparacion,
+                COUNT(*) AS actas,
+                COUNT(DISTINCT patente) AS vehiculos,
+                SUM(CASE WHEN monto IS NOT NULL THEN monto ELSE 0 END) AS monto_informado,
+                SUM(CASE WHEN monto IS NULL THEN 1 ELSE 0 END) AS actas_sin_monto
+            FROM multas_evolucion
+            GROUP BY universo_analisis, estado_comparacion;
+
+            CREATE VIEW v_resumen_grupos_caba_actual AS
+            SELECT
+                grupo_infraccion,
+                COUNT(*) AS actas,
+                COUNT(DISTINCT patente) AS vehiculos,
+                SUM(CASE WHEN monto IS NOT NULL THEN monto ELSE 0 END) AS monto_informado,
+                SUM(CASE WHEN monto IS NULL THEN 1 ELSE 0 END) AS actas_sin_monto
+            FROM multas_snapshots
+            WHERE snapshot = 'actual' AND universo_analisis = 'caba_principal'
+            GROUP BY grupo_infraccion;
 
             CREATE VIEW v_resumen_ministerio_actual AS
             SELECT
@@ -591,6 +748,20 @@ def write_database(
             FROM vehiculos AS v
             LEFT JOIN multas_snapshots AS m
                 ON v.patente = m.patente AND m.snapshot = 'actual'
+            GROUP BY v.ministerio;
+
+            CREATE VIEW v_resumen_ministerio_caba_actual AS
+            SELECT
+                v.ministerio,
+                COUNT(DISTINCT v.patente) AS vehiculos_flota,
+                COUNT(DISTINCT m.patente) AS vehiculos_con_multas,
+                COUNT(m.clave_acta) AS actas,
+                SUM(CASE WHEN m.monto IS NOT NULL THEN m.monto ELSE 0 END) AS monto_informado
+            FROM vehiculos AS v
+            LEFT JOIN multas_snapshots AS m
+                ON v.patente = m.patente
+                AND m.snapshot = 'actual'
+                AND m.universo_analisis = 'caba_principal'
             GROUP BY v.ministerio;
             """
         )
@@ -623,16 +794,19 @@ def write_database(
 def main() -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     config = load_config()
+    taxonomy, taxonomy_rules = load_taxonomy(config)
 
     vehicles, fleet_stats = load_fleet(config["sources"]["flota"])
     previous, previous_rejected, previous_stats = load_previous(
         config["sources"]["anterior"]
     )
     current, current_rejected, current_stats = load_current(config["sources"]["actual"])
+    previous = enrich_penalties(previous, taxonomy)
+    current = enrich_penalties(current, taxonomy)
     snapshots = pd.concat([previous, current], ignore_index=True)
     rejected = pd.concat([previous_rejected, current_rejected], ignore_index=True)
     evolution = build_evolution(previous, current, vehicles)
-    checks = build_checks(vehicles, snapshots, evolution)
+    checks = build_checks(vehicles, snapshots, evolution, taxonomy)
 
     stats = {
         "flota": fleet_stats,
@@ -654,7 +828,10 @@ def main() -> None:
         rejected,
         inventory,
         checks,
+        taxonomy_rules,
         config["schema_version"],
+        taxonomy,
+        config["taxonomy"]["absolute_path"],
     )
     write_csv_gzip(snapshots, SNAPSHOTS_EXPORT)
     write_csv_gzip(evolution, EVOLUTION_EXPORT)
@@ -662,6 +839,10 @@ def main() -> None:
     status_counts = evolution["estado_comparacion"].value_counts().to_dict()
     report = {
         "schema_version": config["schema_version"],
+        "taxonomia": {
+            "version": taxonomy["version"],
+            "sha256": sha256_file(config["taxonomy"]["absolute_path"]),
+        },
         "construido_utc": datetime.now(timezone.utc).isoformat(),
         "archivos": json.loads(inventory.to_json(orient="records", date_format="iso")),
         "conteos": {
@@ -672,6 +853,16 @@ def main() -> None:
             "actas_union": int(len(evolution)),
             "filas_rechazadas_total": int(len(rejected)),
             "estados": {key: int(value) for key, value in status_counts.items()},
+            "universos_actual": {
+                key: int(value)
+                for key, value in current["universo_analisis"].value_counts().items()
+            },
+            "grupos_caba_actual": {
+                key: int(value)
+                for key, value in current.loc[
+                    current["universo_analisis"] == "caba_principal", "grupo_infraccion"
+                ].value_counts().items()
+            },
         },
         "controles": checks.to_dict(orient="records"),
         "nota": (
@@ -693,6 +884,10 @@ def main() -> None:
     for status, count in status_counts.items():
         print(f"    {status}: {count:,}")
     print(f"  Filas rechazadas documentadas: {len(rejected):,}")
+    current_caba = current[current["universo_analisis"] == "caba_principal"]
+    other_count = int(current_caba["grupo_infraccion"].eq(taxonomy["grupo_por_defecto"]).sum())
+    print(f"  Universo CABA actual: {len(current_caba):,}")
+    print(f"  Grupo Otros en CABA actual: {other_count:,} ({other_count / len(current_caba):.2%})")
     print(f"  SQLite: {DATABASE_PATH}")
 
 

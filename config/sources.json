@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
+  "taxonomy": {
+    "path": "config/taxonomia_infracciones.json"
+  },
   "sources": {
     "flota": {
       "path": "data/raw/flota_gcba.csv",
