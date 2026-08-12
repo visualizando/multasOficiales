@@ -6,6 +6,10 @@
   --line: #ccc;
   --soft-line: #e5e5e5;
   --paper: #fff;
+  --blue: #356a8a;
+  --red: #b34835;
+  --green: #4c7754;
+  --amber: #9a6a2f;
 }
 
 * { box-sizing: border-box; }
@@ -76,19 +80,23 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px;
 .segmented { display: flex; width: fit-content; margin: 18px 0 0 34px; border: 1px solid #999; }
 .segmented button { padding: 8px 12px; border: 0; border-right: 1px solid #999; background: #fff; cursor: pointer; font-size: 12px; }
 .segmented button:last-child { border-right: 0; }
-.segmented button.active { background: #111; color: #fff; }
+.segmented button.active { background: var(--blue); color: #fff; }
 
 .bar-list { display: flex; flex-direction: column; gap: 15px; }
 .bar-label { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 5px; font-size: 12px; }
 .bar-label b { font-variant-numeric: tabular-nums; }
 .bar-track { height: 7px; overflow: hidden; background: #eee; }
-.bar-track span { display: block; height: 100%; background: #222; }
+.bar-track span { display: block; height: 100%; background: var(--blue); }
+.bar-track.risk span { background: var(--red); }
 
 .flow { border-top: 1px solid var(--soft-line); }
 .flow > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--soft-line); }
 .flow span { color: var(--muted); font-size: 13px; }
 .flow strong { font-size: 24px; font-weight: 400; }
 .flow i { display: none; }
+.flow > div:nth-child(1) strong { color: var(--blue); }
+.flow > div:nth-child(2) strong { color: var(--green); }
+.flow > div:nth-child(3) strong { color: var(--amber); }
 .outside-box { margin-top: 28px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .outside-box span { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .outside-box strong { display: block; margin: 7px 0; font-size: 20px; font-weight: 400; }
@@ -100,13 +108,14 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px;
 .grid-line { stroke: #ddd; stroke-width: 1; stroke-dasharray: 3 5; }
 .axis-label { fill: #666; font-size: 10px; }
 .axis-title { fill: #333; font-size: 11px; font-weight: 700; }
-.scatter-dot { fill: #555; fill-opacity: .48; stroke: #111; stroke-width: .65; }
-.scatter-dot:hover { fill: #111; fill-opacity: .9; stroke-width: 1.5; }
+.scatter-dot { fill: var(--blue); fill-opacity: .42; stroke: #254b61; stroke-width: .65; }
+.scatter-dot.high-risk { fill: var(--red); stroke: #762c20; }
+.scatter-dot:hover { fill-opacity: .9; stroke-width: 1.5; }
 .point-label { fill: #111; font-size: 9px; font-weight: 700; }
-.trend-line { fill: none; stroke: #111; stroke-width: 2; stroke-linejoin: round; }
-.line-chart stop { stop-color: #555; }
+.trend-line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
+.line-chart stop { stop-color: var(--blue); }
 .legend { display: block; margin: 12px 0 0 34px; color: var(--muted); font-size: 11px; }
-.legend i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #555; }
+.legend i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--blue); }
 .method-note { margin-top: 18px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
 
 .ministry-table { font-size: 12px; }
@@ -116,8 +125,8 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px;
 .table-head span:first-child,
 .ministry-table button > span:first-child { text-align: left; }
 .ministry-table button { padding: 11px 10px; border: 0; border-bottom: 1px solid var(--soft-line); background: #fff; cursor: pointer; }
-.ministry-table button:hover,
-.ministry-table button.selected { background: #eee; }
+.ministry-table button:hover { background: #f3f6f8; }
+.ministry-table button.selected { background: #e5eef3; box-shadow: inset 3px 0 0 var(--blue); }
 .ministry-table small { display: block; margin-top: 3px; color: var(--muted); font-weight: 400; }
 .ministry-table small.authority { margin-top: 7px; color: #333; line-height: 1.35; }
 .source-note { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
