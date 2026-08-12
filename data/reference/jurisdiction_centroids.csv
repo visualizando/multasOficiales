@@ -1,0 +1,9 @@
+jurisdiccion,georef_id,lat,lon,source
+Ciudad Autónoma de Buenos Aires,02,-34.614442065,-58.445876325,https://apis.datos.gob.ar/georef/api/v2.0/provincias
+Berisso,060098,-34.909362663,-57.828708357,https://apis.datos.gob.ar/georef/api/v2.0/municipios
+La Plata,060441,-35.003660577,-58.017979297,https://apis.datos.gob.ar/georef/api/v2.0/municipios
+Lomas de Zamora,060490,-34.754937069,-58.423994705,https://apis.datos.gob.ar/georef/api/v2.0/municipios
+Lanús,060434,-34.705624850,-58.394705373,https://apis.datos.gob.ar/georef/api/v2.0/municipios
+Ezeiza,060270,-34.875706611,-58.564843181,https://apis.datos.gob.ar/georef/api/v2.0/municipios
+Hurlingham,060408,-34.599490297,-58.649324873,https://apis.datos.gob.ar/georef/api/v2.0/municipios
+Vicente López,060861,-34.526582172,-58.504524750,https://apis.datos.gob.ar/georef/api/v2.0/municipios

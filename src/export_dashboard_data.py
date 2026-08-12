@@ -9,6 +9,7 @@ import argparse
 import csv
 import json
 import sqlite3
+from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
 from statistics import mean, median, quantiles
 
@@ -87,10 +88,27 @@ def es_number(value: int | float) -> str:
     return f"{int(value):,}".replace(",", ".")
 
 
+def haversine_km(origin: tuple[float, float], destination: tuple[float, float]) -> float:
+    lat1, lon1 = map(radians, origin)
+    lat2, lon2 = map(radians, destination)
+    delta_lat, delta_lon = lat2 - lat1, lon2 - lon1
+    value = sin(delta_lat / 2) ** 2 + cos(lat1) * cos(lat2) * sin(delta_lon / 2) ** 2
+    return 6371 * 2 * asin(sqrt(value))
+
+
+def load_centroids(path: Path) -> dict[str, tuple[float, float]]:
+    with path.open(encoding="utf-8", newline="") as source:
+        return {
+            row["jurisdiccion"]: (float(row["lat"]), float(row["lon"]))
+            for row in csv.DictReader(source)
+        }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", type=Path, default=Path("data/processed/multas_oficiales.sqlite"))
     parser.add_argument("--authorities", type=Path, default=Path("data/raw/autoridades_superiores_y_funcionarios_2025.csv"))
+    parser.add_argument("--centroids", type=Path, default=Path("data/reference/jurisdiction_centroids.csv"))
     parser.add_argument("--output", type=Path, default=Path("dashboard/app/data/dashboard-data.json"))
     args = parser.parse_args()
 
@@ -99,6 +117,7 @@ def main() -> None:
     risk_placeholders = ",".join("?" for _ in RISK_GROUPS)
     risk_params = tuple(sorted(RISK_GROUPS))
     authorities = load_authorities(args.authorities)
+    centroids = load_centroids(args.centroids)
 
     fleet_vehicles = rows(connection, """
         SELECT patente AS plate, marca AS make, modelo AS model, anio AS year,
@@ -273,6 +292,74 @@ def main() -> None:
         "reportedTimes": time_values,
     }
 
+    outside_jurisdictions = rows(connection, """
+        SELECT jurisdiccion AS name, COUNT(*) AS acts,
+               COUNT(DISTINCT patente) AS vehicles
+        FROM v_multas_fuera_caba_actual
+        GROUP BY jurisdiccion
+        ORDER BY acts DESC, name
+    """)
+    caba_centroid = centroids["Ciudad Autónoma de Buenos Aires"]
+    for item in outside_jurisdictions:
+        centroid = centroids.get(item["name"])
+        item["distanceKm"] = round(haversine_km(caba_centroid, centroid), 1) if centroid else None
+        item["share"] = round(100 * item["acts"] / kpis["currentOutsideActs"], 1)
+
+    outside_groups = rows(connection, """
+        SELECT grupo_infraccion AS name, COUNT(*) AS acts,
+               COUNT(DISTINCT patente) AS vehicles
+        FROM v_multas_fuera_caba_actual
+        GROUP BY grupo_infraccion
+        ORDER BY acts DESC, name
+    """)
+
+    outside_ministries = rows(connection, """
+        WITH fleet AS (
+          SELECT ministerio, COUNT(*) AS fleetVehicles
+          FROM vehiculos GROUP BY ministerio
+        ), outside AS (
+          SELECT ministerio, COUNT(*) AS acts,
+                 COUNT(DISTINCT patente) AS vehicles
+          FROM v_multas_fuera_caba_actual GROUP BY ministerio
+        )
+        SELECT o.ministerio AS ministry, o.acts, o.vehicles, f.fleetVehicles,
+               ROUND(1.0 * o.acts / f.fleetVehicles, 2) AS actsPerFleetVehicle,
+               ROUND(100.0 * o.vehicles / f.fleetVehicles, 1) AS fleetCoverage
+        FROM outside o JOIN fleet f USING (ministerio)
+        ORDER BY o.acts DESC, o.ministerio
+    """)
+    for item in outside_ministries:
+        item["fullName"] = full_ministry_name(item["ministry"])
+
+    outside_vehicles = rows(connection, """
+        SELECT patente AS plate, MAX(marca) AS make, MAX(modelo) AS model,
+               MAX(anio) AS year, ministerio AS ministry,
+               COUNT(*) AS acts, COUNT(DISTINCT jurisdiccion) AS jurisdictions
+        FROM v_multas_fuera_caba_actual
+        GROUP BY patente, ministerio
+        ORDER BY acts DESC, plate
+        LIMIT 10
+    """)
+    for item in outside_vehicles:
+        item["ministryFullName"] = full_ministry_name(item["ministry"])
+
+    outside_risk_acts = scalar(connection, f"""
+        SELECT COUNT(*) FROM v_multas_fuera_caba_actual
+        WHERE grupo_infraccion IN ({risk_placeholders})
+    """, risk_params)
+    farthest_jurisdiction = max(
+        (item for item in outside_jurisdictions if item["distanceKm"] is not None),
+        key=lambda item: item["distanceKm"],
+    )
+    outside_summary = {
+        "acts": kpis["currentOutsideActs"],
+        "vehicles": scalar(connection, "SELECT COUNT(DISTINCT patente) FROM v_multas_fuera_caba_actual"),
+        "jurisdictions": len(outside_jurisdictions),
+        "riskActs": outside_risk_acts,
+        "riskShare": round(100 * outside_risk_acts / kpis["currentOutsideActs"], 1),
+        "farthestJurisdiction": farthest_jurisdiction,
+    }
+
     vehicles = rows(connection, f"""
         WITH risk AS (
           SELECT clave_acta, 1 AS isRisk
@@ -400,6 +487,22 @@ def main() -> None:
             "finding": f'El máximo observado es de {repeated_day_summary["maxActs"]} actas para un mismo vehículo en una fecha.',
             "tone": "red",
         },
+        {
+            "title": "Actas fuera de CABA",
+            "number": outside_summary["acts"],
+            "unit": "",
+            "data": f'{es_number(outside_summary["vehicles"])} vehículos en {outside_summary["jurisdictions"]} jurisdicciones',
+            "finding": f'{es_number(outside_summary["riskShare"])}% corresponde a grupos de riesgo exploratorio.',
+            "tone": "amber",
+        },
+        {
+            "title": "Jurisdicción más distante",
+            "number": farthest_jurisdiction["distanceKm"],
+            "unit": " km",
+            "data": f'{farthest_jurisdiction["name"]} · {farthest_jurisdiction["acts"]} actas',
+            "finding": "Distancia aproximada entre centroides oficiales; no es la ubicación exacta de las infracciones.",
+            "tone": "blue",
+        },
     ]
 
     payload = {
@@ -412,6 +515,9 @@ def main() -> None:
             "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
             "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
             "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo.",
+            "outsideCaveat": "Universo exploratorio separado: la cobertura de actas fuera de CABA no es suficientemente estable para compararla entre cortes ni permite reconstruir recorridos o motivos de uso.",
+            "distanceCaveat": "Distancias en línea recta entre el centroide oficial de CABA y el centroide de cada municipio, según la API Georef Argentina. La etiqueta 'Provincia de Buenos Aires' es demasiado amplia para estimarla.",
+            "georefSource": "https://www.argentina.gob.ar/node/382958",
         },
         "kpis": kpis,
         "fleetByMinistry": fleet_by_ministry,
@@ -427,6 +533,11 @@ def main() -> None:
         "temporalSummary": temporal_summary,
         "repeatedDaySummary": repeated_day_summary,
         "repeatedVehicleDays": repeated_vehicle_days,
+        "outsideSummary": outside_summary,
+        "outsideJurisdictions": outside_jurisdictions,
+        "outsideGroups": outside_groups,
+        "outsideMinistries": outside_ministries,
+        "outsideVehicles": outside_vehicles,
         "vehicles": vehicles,
         "concentration": concentration,
         "findings": findings,

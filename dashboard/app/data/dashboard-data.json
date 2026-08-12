@@ -15,7 +15,10 @@
     "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
     "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
     "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
-    "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo."
+    "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo.",
+    "outsideCaveat": "Universo exploratorio separado: la cobertura de actas fuera de CABA no es suficientemente estable para compararla entre cortes ni permite reconstruir recorridos o motivos de uso.",
+    "distanceCaveat": "Distancias en línea recta entre el centroide oficial de CABA y el centroide de cada municipio, según la API Georef Argentina. La etiqueta 'Provincia de Buenos Aires' es demasiado amplia para estimarla.",
+    "georefSource": "https://www.argentina.gob.ar/node/382958"
   },
   "kpis": {
     "fleetVehicles": 1627,
@@ -2063,6 +2066,352 @@
       "year": 2021,
       "ministry": "AJG - Jefatura de Gobierno",
       "ministryFullName": "Jefatura de Gobierno"
+    }
+  ],
+  "outsideSummary": {
+    "acts": 1469,
+    "vehicles": 502,
+    "jurisdictions": 8,
+    "riskActs": 1156,
+    "riskShare": 78.7,
+    "farthestJurisdiction": {
+      "name": "Berisso",
+      "acts": 2,
+      "vehicles": 1,
+      "distanceKm": 65.2,
+      "share": 0.1
+    }
+  },
+  "outsideJurisdictions": [
+    {
+      "name": "Lomas de Zamora",
+      "acts": 704,
+      "vehicles": 257,
+      "distanceKm": 15.7,
+      "share": 47.9
+    },
+    {
+      "name": "Lanús",
+      "acts": 448,
+      "vehicles": 167,
+      "distanceKm": 11.2,
+      "share": 30.5
+    },
+    {
+      "name": "Provincia de Buenos Aires",
+      "acts": 191,
+      "vehicles": 157,
+      "distanceKm": null,
+      "share": 13.0
+    },
+    {
+      "name": "Ezeiza",
+      "acts": 88,
+      "vehicles": 60,
+      "distanceKm": 31.0,
+      "share": 6.0
+    },
+    {
+      "name": "Hurlingham",
+      "acts": 15,
+      "vehicles": 9,
+      "distanceKm": 18.7,
+      "share": 1.0
+    },
+    {
+      "name": "Vicente López",
+      "acts": 14,
+      "vehicles": 12,
+      "distanceKm": 11.1,
+      "share": 1.0
+    },
+    {
+      "name": "La Plata",
+      "acts": 7,
+      "vehicles": 6,
+      "distanceKm": 58.3,
+      "share": 0.5
+    },
+    {
+      "name": "Berisso",
+      "acts": 2,
+      "vehicles": 1,
+      "distanceKm": 65.2,
+      "share": 0.1
+    }
+  ],
+  "outsideGroups": [
+    {
+      "name": "Velocidad",
+      "acts": 703,
+      "vehicles": 320
+    },
+    {
+      "name": "Semáforos y cruces ferroviarios",
+      "acts": 274,
+      "vehicles": 148
+    },
+    {
+      "name": "Estacionamiento y detención",
+      "acts": 261,
+      "vehicles": 117
+    },
+    {
+      "name": "Peatones y prioridad de paso",
+      "acts": 174,
+      "vehicles": 116
+    },
+    {
+      "name": "Otros",
+      "acts": 30,
+      "vehicles": 28
+    },
+    {
+      "name": "Circulación restringida",
+      "acts": 20,
+      "vehicles": 16
+    },
+    {
+      "name": "Celular y otras distracciones",
+      "acts": 2,
+      "vehicles": 2
+    },
+    {
+      "name": "Administrativas y otras obligaciones",
+      "acts": 1,
+      "vehicles": 1
+    },
+    {
+      "name": "Alcohol y drogas",
+      "acts": 1,
+      "vehicles": 1
+    },
+    {
+      "name": "Cinturón y casco",
+      "acts": 1,
+      "vehicles": 1
+    },
+    {
+      "name": "Documentación e identificación",
+      "acts": 1,
+      "vehicles": 1
+    },
+    {
+      "name": "Maniobras y conducción riesgosa",
+      "acts": 1,
+      "vehicles": 1
+    }
+  ],
+  "outsideMinistries": [
+    {
+      "ministry": "AJG - Jefatura de Gobierno",
+      "acts": 363,
+      "vehicles": 114,
+      "fleetVehicles": 260,
+      "actsPerFleetVehicle": 1.4,
+      "fleetCoverage": 43.8,
+      "fullName": "Jefatura de Gobierno"
+    },
+    {
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 289,
+      "vehicles": 88,
+      "fleetVehicles": 273,
+      "actsPerFleetVehicle": 1.06,
+      "fleetCoverage": 32.2,
+      "fullName": "Ministerio de Espacio Público e Higiene Urbana"
+    },
+    {
+      "ministry": "MSGC - Ministerio de Salud",
+      "acts": 201,
+      "vehicles": 51,
+      "fleetVehicles": 216,
+      "actsPerFleetVehicle": 0.93,
+      "fleetCoverage": 23.6,
+      "fullName": "Ministerio de Salud"
+    },
+    {
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "acts": 137,
+      "vehicles": 54,
+      "fleetVehicles": 104,
+      "actsPerFleetVehicle": 1.32,
+      "fleetCoverage": 51.9,
+      "fullName": "Ministerio de Desarrollo Humano y Hábitat"
+    },
+    {
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "acts": 102,
+      "vehicles": 34,
+      "fleetVehicles": 80,
+      "actsPerFleetVehicle": 1.27,
+      "fleetCoverage": 42.5,
+      "fullName": "Ministerio de Hacienda y Finanzas"
+    },
+    {
+      "ministry": "MJGC - Ministerio de Justicia",
+      "acts": 93,
+      "vehicles": 46,
+      "fleetVehicles": 94,
+      "actsPerFleetVehicle": 0.99,
+      "fleetCoverage": 48.9,
+      "fullName": "Ministerio de Justicia"
+    },
+    {
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "acts": 76,
+      "vehicles": 25,
+      "fleetVehicles": 52,
+      "actsPerFleetVehicle": 1.46,
+      "fleetCoverage": 48.1,
+      "fullName": "Jefatura de Gabinete de Ministros"
+    },
+    {
+      "ministry": "MIGC - Ministerio de Infraestructura",
+      "acts": 68,
+      "vehicles": 37,
+      "fleetVehicles": 395,
+      "actsPerFleetVehicle": 0.17,
+      "fleetCoverage": 9.4,
+      "fullName": "Ministerio de Infraestructura"
+    },
+    {
+      "ministry": "MCGC - Ministerio de Cultura",
+      "acts": 57,
+      "vehicles": 16,
+      "fleetVehicles": 32,
+      "actsPerFleetVehicle": 1.78,
+      "fleetCoverage": 50.0,
+      "fullName": "Ministerio de Cultura"
+    },
+    {
+      "ministry": "AVJG - Vicejefatura de Gobierno",
+      "acts": 41,
+      "vehicles": 13,
+      "fleetVehicles": 62,
+      "actsPerFleetVehicle": 0.66,
+      "fleetCoverage": 21.0,
+      "fullName": "Vicejefatura de Gobierno"
+    },
+    {
+      "ministry": "MEDGC - Ministerio de Educación",
+      "acts": 27,
+      "vehicles": 18,
+      "fleetVehicles": 48,
+      "actsPerFleetVehicle": 0.56,
+      "fleetCoverage": 37.5,
+      "fullName": "Ministerio de Educación"
+    },
+    {
+      "ministry": "MDECGC - Ministerio de Desarrollo Económico",
+      "acts": 15,
+      "vehicles": 6,
+      "fleetVehicles": 11,
+      "actsPerFleetVehicle": 1.36,
+      "fleetCoverage": 54.5,
+      "fullName": "Ministerio de Desarrollo Económico"
+    }
+  ],
+  "outsideVehicles": [
+    {
+      "plate": "AE128TR",
+      "make": "NISSAN",
+      "model": "FRONTIER",
+      "year": 2020,
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 44,
+      "jurisdictions": 2,
+      "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+    },
+    {
+      "plate": "MFN741",
+      "make": "PEUGEOT",
+      "model": "PARTNER",
+      "year": 2012,
+      "ministry": "MSGC - Ministerio de Salud",
+      "acts": 44,
+      "jurisdictions": 2,
+      "ministryFullName": "Ministerio de Salud"
+    },
+    {
+      "plate": "ILK939",
+      "make": "FIAT",
+      "model": "DUCATO",
+      "year": 2010,
+      "ministry": "MSGC - Ministerio de Salud",
+      "acts": 38,
+      "jurisdictions": 2,
+      "ministryFullName": "Ministerio de Salud"
+    },
+    {
+      "plate": "KKZ840",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2011,
+      "ministry": "MCGC - Ministerio de Cultura",
+      "acts": 28,
+      "jurisdictions": 2,
+      "ministryFullName": "Ministerio de Cultura"
+    },
+    {
+      "plate": "AE942OO",
+      "make": "NISSAN",
+      "model": "SENTRA",
+      "year": 2021,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "acts": 22,
+      "jurisdictions": 3,
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "GCD733",
+      "make": "FORD",
+      "model": "RANGER",
+      "year": 2007,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "acts": 21,
+      "jurisdictions": 4,
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AF362QY",
+      "make": "RENAULT",
+      "model": "KANGOO",
+      "year": 2022,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "acts": 19,
+      "jurisdictions": 3,
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "KTK208",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2011,
+      "ministry": "MSGC - Ministerio de Salud",
+      "acts": 18,
+      "jurisdictions": 1,
+      "ministryFullName": "Ministerio de Salud"
+    },
+    {
+      "plate": "AA909TS",
+      "make": "CITROEN",
+      "model": "JUMPER",
+      "year": 2017,
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "acts": 17,
+      "jurisdictions": 2,
+      "ministryFullName": "Jefatura de Gabinete de Ministros"
+    },
+    {
+      "plate": "LLL419",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2012,
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "acts": 17,
+      "jurisdictions": 2,
+      "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat"
     }
   ],
   "vehicles": [
@@ -14112,6 +14461,22 @@
       "data": "4.598 combinaciones de vehículo y fecha",
       "finding": "El máximo observado es de 10 actas para un mismo vehículo en una fecha.",
       "tone": "red"
+    },
+    {
+      "title": "Actas fuera de CABA",
+      "number": 1469,
+      "unit": "",
+      "data": "502 vehículos en 8 jurisdicciones",
+      "finding": "78,7% corresponde a grupos de riesgo exploratorio.",
+      "tone": "amber"
+    },
+    {
+      "title": "Jurisdicción más distante",
+      "number": 65.2,
+      "unit": " km",
+      "data": "Berisso · 2 actas",
+      "finding": "Distancia aproximada entre centroides oficiales; no es la ubicación exacta de las infracciones.",
+      "tone": "blue"
     }
   ]
 }

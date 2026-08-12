@@ -34,11 +34,14 @@ El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados
 - serie mensual según fecha de infracción.
 - distribución por día de la semana y peso de sábados y domingos por organismo;
 - ranking de vehículos con varias actas en una misma fecha;
+- resumen separado de actas fuera de CABA por jurisdicción, organismo, grupo principal y vehículo;
 - carrusel final de hallazgos breves, calculados desde los mismos agregados del informe.
 
 La sección de organismos vincula cada repartición con la autoridad superior registrada en el padrón de funcionarios de 2025. Esa referencia sirve para exploración y debe verificarse antes de publicar, porque el corte de autoridades no coincide con el corte actual de multas.
 
 La antigüedad de la flota es una estimación calculada como `2026 - año de modelo`. Los outliers se identifican por organismo mediante la regla de Tukey: valores fuera de 1,5 veces el rango intercuartílico. El año de modelo no necesariamente coincide con el año de incorporación del vehículo a la flota.
+
+Las distancias del capítulo fuera de CABA se calculan en línea recta entre centroides oficiales. Las coordenadas consultadas en la [API Georef Argentina](https://www.argentina.gob.ar/node/382958) se conservan en `data/reference/jurisdiction_centroids.csv`. Son una referencia entre jurisdicciones, no una estimación del recorrido ni del punto exacto de cada acta.
 
 ## Indicador de riesgo
 
@@ -50,6 +53,7 @@ La definición está centralizada en `RISK_GROUPS` dentro del exportador. Antes 
 
 - “Ya no visible” no equivale a pagada o anulada.
 - Fuera de CABA se muestra como universo exploratorio separado.
+- La cobertura fuera de CABA no se considera exhaustiva ni comparable entre cortes.
 - Los montos pertenecen al acta y nunca deben sumarse desde la tabla de imputaciones múltiples.
 - La serie temporal refleja la fecha de infracción de las actas aún vigentes, no el flujo mensual completo de nuevas infracciones.
 - La hora no es analizable: todas las actas fueron entregadas con `12:00`, valor tratado como relleno. No se clasifican horarios laborales, nocturnos ni fuera de hora.

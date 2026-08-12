@@ -100,6 +100,24 @@ function formatDay(value: string) {
   return new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${value}T12:00:00`));
 }
 
+function OutsideJurisdictionBars() {
+  const max = Math.max(...data.outsideJurisdictions.map((item) => item.acts));
+  return <div className="outside-place-bars">{data.outsideJurisdictions.map((item) => <div className="outside-place-row" key={item.name}>
+    <div><span>{item.name}</span><b>{nf.format(item.acts)}</b></div>
+    <div className="outside-place-track"><span style={{ width: `${100 * item.acts / max}%` }} /></div>
+    <small>{one.format(item.share)}% · {nf.format(item.vehicles)} vehículos{item.distanceKm === null ? " · ubicación demasiado amplia" : ` · aprox. ${one.format(item.distanceKm)} km de CABA`}</small>
+  </div>)}</div>;
+}
+
+function OutsideMinistries() {
+  const max = Math.max(...data.outsideMinistries.map((item) => item.acts));
+  return <div className="outside-ministry-list">{data.outsideMinistries.map((item) => <div className="outside-ministry-row" key={item.ministry}>
+    <div><span>{item.fullName}</span><b>{nf.format(item.acts)}</b></div>
+    <div className="outside-ministry-track"><span style={{ width: `${100 * item.acts / max}%` }} /></div>
+    <small>{nf.format(item.vehicles)} vehículos · {one.format(item.fleetCoverage)}% de su flota · {one.format(item.actsPerFleetVehicle)} actas por móvil</small>
+  </div>)}</div>;
+}
+
 function RiskScatter({ vehicles }: { vehicles: Vehicle[] }) {
   const width = 900, height = 410, padX = 58, padY = 34;
   const maxActs = Math.max(...vehicles.map((vehicle) => vehicle.acts), 1);
@@ -180,6 +198,16 @@ export default function Home() {
     <section className="dashboard-section panel wide repeated-days"><div className="panel-heading"><div><span className="section-number">09</span><h2>Vehículos con varias actas en una misma fecha</h2></div></div><p className="panel-note"><b>{nf.format(data.repeatedDaySummary.vehicles)} vehículos</b> acumulan más de un acta en al menos un día. Son {nf.format(data.repeatedDaySummary.vehicleDays)} combinaciones de vehículo y fecha, con {nf.format(data.repeatedDaySummary.acts)} actas en total.</p><div className="repeated-days-list">{data.repeatedVehicleDays.map((item, index) => <article key={`${item.plate}-${item.day}`} title={`${item.plate} · ${item.make} ${item.model} (${item.year ?? "año sin informar"}) · ${item.ministryFullName}`}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{item.plate}</b><small>{item.make} {item.model} · {item.year ?? "año s/d"}</small><small>{item.ministryFullName}</small></div><time dateTime={item.day}>{formatDay(item.day)}</time><strong>{item.acts}<small> actas</small></strong></article>)}</div><div className="method-note"><b>Lectura prudente.</b> Son actas distintas asignadas al mismo vehículo y fecha. Sin hora real ni recorrido no puede saberse si corresponden a un único episodio, a varios desplazamientos o a infracciones automatizadas sucesivas.</div></section>
 
     <section className="dashboard-section time-warning"><span>Dato ausente</span><strong>No es posible analizar horarios</strong><p>{data.meta.timeCaveat}</p></section>
+
+    <section className="dashboard-section chapter-heading outside-heading"><span>Fuera de CABA</span><h2>Vehículos porteños, infracciones bonaerenses</h2><p className="chapter-note">Un universo separado y exploratorio para observar dónde aparecen vehículos oficiales fuera de la jurisdicción porteña.</p><div className="outside-kpis"><Kpi value={data.outsideSummary.acts} label="Actas vigentes" note="fuera de CABA"/><Kpi value={data.outsideSummary.vehicles} label="Vehículos" note={`de ${nf.format(data.kpis.fleetVehicles)} en la flota`}/><Kpi value={data.outsideSummary.jurisdictions} label="Jurisdicciones" note="todas en Buenos Aires"/></div><div className="method-note"><b>Alcance.</b> {data.meta.outsideCaveat}</div></section>
+
+    <section className="dashboard-section panel wide outside-panel"><div className="panel-heading"><div><span className="section-number">10</span><h2>Dónde aparecen las actas</h2></div></div><p className="panel-note">Lomas de Zamora y Lanús dominan el registro. La distancia es una aproximación entre centroides, no el punto exacto de cada infracción.</p><OutsideJurisdictionBars/><div className="farthest-callout"><span>Jurisdicción identificable más distante</span><strong>{data.outsideSummary.farthestJurisdiction.name}</strong><b>≈ {one.format(data.outsideSummary.farthestJurisdiction.distanceKm ?? 0)} km</b><p>{nf.format(data.outsideSummary.farthestJurisdiction.acts)} actas de {nf.format(data.outsideSummary.farthestJurisdiction.vehicles)} vehículo.</p></div><div className="method-note">{data.meta.distanceCaveat} <a href={data.meta.georefSource} target="_blank" rel="noreferrer">Fuente geográfica oficial</a>.</div></section>
+
+    <section className="dashboard-section panel wide outside-panel"><div className="panel-heading"><div><span className="section-number">11</span><h2>Qué tipo de infracciones son</h2></div></div><p className="panel-note"><b>{one.format(data.outsideSummary.riskShare)}%</b> pertenece al conjunto exploratorio de riesgo. Cada acta se cuenta una sola vez según su grupo principal.</p><HorizontalBars items={data.outsideGroups}/></section>
+
+    <section className="dashboard-section panel wide outside-panel"><div className="panel-heading"><div><span className="section-number">12</span><h2>Qué organismos concentran las actas externas</h2></div></div><p className="panel-note">Se muestran volumen, vehículos alcanzados y tasa sobre la flota completa de cada organismo.</p><OutsideMinistries/></section>
+
+    <section className="dashboard-section panel wide outside-panel outside-vehicles"><div className="panel-heading"><div><span className="section-number">13</span><h2>Vehículos que más aparecen fuera de CABA</h2></div></div><div className="outside-vehicle-list">{data.outsideVehicles.map((item, index) => <article key={item.plate} title={`${item.plate} · ${item.make} ${item.model} (${item.year ?? "año sin informar"}) · ${item.ministryFullName}`}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{item.plate}</b><small>{item.make} {item.model} · {item.year ?? "año s/d"}</small><small>{item.ministryFullName}</small></div><strong>{nf.format(item.acts)}<small> actas</small></strong><em>{item.jurisdictions} jurisdicci{item.jurisdictions === 1 ? "ón" : "ones"}</em></article>)}</div></section>
 
     <section className="findings-section" aria-labelledby="findings-title">
       <div className="findings-heading"><div><span>Cierre rápido</span><h2 id="findings-title">Hallazgos para llevar</h2><p>Números cortos para abrir preguntas y orientar la investigación.</p></div><div className="findings-controls"><button type="button" onClick={() => moveFindings(-1)} aria-label="Ver hallazgos anteriores">←</button><button type="button" onClick={() => moveFindings(1)} aria-label="Ver hallazgos siguientes">→</button></div></div>

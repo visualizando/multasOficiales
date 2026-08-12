@@ -22,6 +22,8 @@ test("renderiza el explorador de multas", async () => {
   assert.match(html, /Mapa de riesgo por vehículo/i);
   assert.match(html, /Qué días concentran más actas/i);
   assert.match(html, /No es posible analizar horarios/i);
+  assert.match(html, /Vehículos porteños, infracciones bonaerenses/i);
+  assert.match(html, /Jurisdicción identificable más distante/i);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/i);
 });
 
@@ -51,4 +53,11 @@ test("el export agregado conserva las invariantes principales", async () => {
   assert.ok(payload.weekendByMinistry.every((item) => item.weekendShare >= 0 && item.weekendShare <= 100));
   assert.ok(payload.repeatedDaySummary.vehicles > 0);
   assert.ok(payload.repeatedVehicleDays.every((item) => item.acts > 1 && item.plate && item.ministryFullName));
+  assert.equal(payload.outsideSummary.acts, payload.kpis.currentOutsideActs);
+  assert.equal(payload.outsideJurisdictions.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentOutsideActs);
+  assert.equal(payload.outsideGroups.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentOutsideActs);
+  assert.equal(payload.outsideMinistries.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentOutsideActs);
+  assert.equal(payload.outsideSummary.farthestJurisdiction.name, "Berisso");
+  assert.ok(payload.outsideSummary.farthestJurisdiction.distanceKm > 60);
+  assert.ok(payload.outsideVehicles.every((item) => item.plate && item.make && item.model && item.ministryFullName));
 });
