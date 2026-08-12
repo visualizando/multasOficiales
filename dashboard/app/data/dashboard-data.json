@@ -12,7 +12,8 @@
       "Velocidad"
     ],
     "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
-    "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar."
+    "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
+    "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota."
   },
   "kpis": {
     "fleetVehicles": 1627,
@@ -23,6 +24,1005 @@
     "newCabaActs": 6640,
     "noLongerVisibleCabaActs": 4975
   },
+  "fleetByMinistry": [
+    {
+      "ministry": "MIGC - Ministerio de Infraestructura",
+      "fullName": "Ministerio de Infraestructura",
+      "vehicles": 395,
+      "share": 24.3,
+      "meanAge": 8.0
+    },
+    {
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "fullName": "Ministerio de Espacio Público e Higiene Urbana",
+      "vehicles": 273,
+      "share": 16.8,
+      "meanAge": 11.7
+    },
+    {
+      "ministry": "AJG - Jefatura de Gobierno",
+      "fullName": "Jefatura de Gobierno",
+      "vehicles": 260,
+      "share": 16.0,
+      "meanAge": 10.2
+    },
+    {
+      "ministry": "MSGC - Ministerio de Salud",
+      "fullName": "Ministerio de Salud",
+      "vehicles": 216,
+      "share": 13.3,
+      "meanAge": 9.8
+    },
+    {
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "fullName": "Ministerio de Desarrollo Humano y Hábitat",
+      "vehicles": 104,
+      "share": 6.4,
+      "meanAge": 9.2
+    },
+    {
+      "ministry": "MJGC - Ministerio de Justicia",
+      "fullName": "Ministerio de Justicia",
+      "vehicles": 94,
+      "share": 5.8,
+      "meanAge": 10.4
+    },
+    {
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "fullName": "Ministerio de Hacienda y Finanzas",
+      "vehicles": 80,
+      "share": 4.9,
+      "meanAge": 10.8
+    },
+    {
+      "ministry": "AVJG - Vicejefatura de Gobierno",
+      "fullName": "Vicejefatura de Gobierno",
+      "vehicles": 62,
+      "share": 3.8,
+      "meanAge": 9.8
+    },
+    {
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "fullName": "Jefatura de Gabinete de Ministros",
+      "vehicles": 52,
+      "share": 3.2,
+      "meanAge": 9.8
+    },
+    {
+      "ministry": "MEDGC - Ministerio de Educación",
+      "fullName": "Ministerio de Educación",
+      "vehicles": 48,
+      "share": 3.0,
+      "meanAge": 8.9
+    },
+    {
+      "ministry": "MCGC - Ministerio de Cultura",
+      "fullName": "Ministerio de Cultura",
+      "vehicles": 32,
+      "share": 2.0,
+      "meanAge": 11.1
+    },
+    {
+      "ministry": "MDECGC - Ministerio de Desarrollo Económico",
+      "fullName": "Ministerio de Desarrollo Económico",
+      "vehicles": 11,
+      "share": 0.7,
+      "meanAge": 9.2
+    }
+  ],
+  "fleetAgeOverall": {
+    "vehicles": 1627,
+    "mean": 9.8,
+    "median": 10,
+    "q1": 7.0,
+    "q3": 13.0,
+    "whiskerMin": 2,
+    "whiskerMax": 22,
+    "outliers": [
+      {
+        "plate": "VBJ571",
+        "make": "M.BENZ",
+        "model": "1514",
+        "year": 1980,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 46,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      },
+      {
+        "plate": "TSP314",
+        "make": "M.BENZ",
+        "model": "1514",
+        "year": 1985,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 41,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "BWT577",
+        "make": "M.BENZ",
+        "model": "1218",
+        "year": 1997,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 29,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "CCC538",
+        "make": "M.BENZ",
+        "model": "710",
+        "year": 1998,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 28,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "CGN910",
+        "make": "CHEVROLET",
+        "model": "NPR",
+        "year": 1998,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 28,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      },
+      {
+        "plate": "BCA079",
+        "make": "BOBCAT",
+        "model": "S510",
+        "year": 1999,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 27,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      },
+      {
+        "plate": "CQL621",
+        "make": "FORD",
+        "model": "RANGER",
+        "year": 1999,
+        "ministry": "MEDGC - Ministerio de Educación",
+        "age": 27,
+        "ministryFullName": "Ministerio de Educación"
+      },
+      {
+        "plate": "CSZ211",
+        "make": "IVECO",
+        "model": "120 E 15",
+        "year": 1999,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 27,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      },
+      {
+        "plate": "CTY049",
+        "make": "M.BENZ",
+        "model": "OHL 1621",
+        "year": 1999,
+        "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+        "age": 27,
+        "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat"
+      },
+      {
+        "plate": "CTZ238",
+        "make": "FORD",
+        "model": "F-4000",
+        "year": 1999,
+        "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+        "age": 27,
+        "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat"
+      },
+      {
+        "plate": "CXU488",
+        "make": "CHEVROLET",
+        "model": "NPR",
+        "year": 1999,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 27,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "DAH693",
+        "make": "FORD",
+        "model": "F-4000",
+        "year": 1999,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 27,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "DAR748",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 1999,
+        "ministry": "MSGC - Ministerio de Salud",
+        "age": 27,
+        "ministryFullName": "Ministerio de Salud"
+      },
+      {
+        "plate": "DDJ436",
+        "make": "RENAULT",
+        "model": "KANGOO",
+        "year": 2000,
+        "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+        "age": 26,
+        "ministryFullName": "Ministerio de Hacienda y Finanzas"
+      },
+      {
+        "plate": "DEE658",
+        "make": "FORD",
+        "model": "CARGO",
+        "year": 2000,
+        "ministry": "AVJG - Vicejefatura de Gobierno",
+        "age": 26,
+        "ministryFullName": "Vicejefatura de Gobierno"
+      },
+      {
+        "plate": "DFH515",
+        "make": "M.BENZ",
+        "model": "710",
+        "year": 2000,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 26,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      },
+      {
+        "plate": "DJM860",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2000,
+        "ministry": "MSGC - Ministerio de Salud",
+        "age": 26,
+        "ministryFullName": "Ministerio de Salud"
+      },
+      {
+        "plate": "DJM861",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2000,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 26,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "DJM867",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2000,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 26,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "DNU508",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2000,
+        "ministry": "MSGC - Ministerio de Salud",
+        "age": 26,
+        "ministryFullName": "Ministerio de Salud"
+      },
+      {
+        "plate": "DPC224",
+        "make": "TOYOTA",
+        "model": "HILUX",
+        "year": 2000,
+        "ministry": "MSGC - Ministerio de Salud",
+        "age": 26,
+        "ministryFullName": "Ministerio de Salud"
+      },
+      {
+        "plate": "DQT649",
+        "make": "PEUGEOT",
+        "model": "PARTNER",
+        "year": 2000,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 26,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      },
+      {
+        "plate": "DQT678",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2000,
+        "ministry": "MSGC - Ministerio de Salud",
+        "age": 26,
+        "ministryFullName": "Ministerio de Salud"
+      },
+      {
+        "plate": "DSM779",
+        "make": "M.BENZ",
+        "model": "710",
+        "year": 2001,
+        "ministry": "MSGC - Ministerio de Salud",
+        "age": 25,
+        "ministryFullName": "Ministerio de Salud"
+      },
+      {
+        "plate": "DST929",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2001,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 25,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      },
+      {
+        "plate": "DST931",
+        "make": "M.BENZ",
+        "model": "L-1620",
+        "year": 2001,
+        "ministry": "MCGC - Ministerio de Cultura",
+        "age": 25,
+        "ministryFullName": "Ministerio de Cultura"
+      },
+      {
+        "plate": "DTD064",
+        "make": "TOYOTA",
+        "model": "HILUX",
+        "year": 2001,
+        "ministry": "MIGC - Ministerio de Infraestructura",
+        "age": 25,
+        "ministryFullName": "Ministerio de Infraestructura"
+      },
+      {
+        "plate": "DUS434",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2001,
+        "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+        "age": 25,
+        "ministryFullName": "Ministerio de Hacienda y Finanzas"
+      },
+      {
+        "plate": "DWF467",
+        "make": "M.BENZ",
+        "model": "1720",
+        "year": 2001,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 25,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "DXC951",
+        "make": "M.BENZ",
+        "model": "SPRINTER",
+        "year": 2002,
+        "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+        "age": 24,
+        "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat"
+      },
+      {
+        "plate": "ECZ156",
+        "make": "PEUGEOT",
+        "model": "BOXER",
+        "year": 2003,
+        "ministry": "AJG - Jefatura de Gobierno",
+        "age": 23,
+        "ministryFullName": "Jefatura de Gobierno"
+      },
+      {
+        "plate": "EGX251",
+        "make": "FORD",
+        "model": "RANGER",
+        "year": 2003,
+        "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+        "age": 23,
+        "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+      }
+    ]
+  },
+  "fleetAgeByMinistry": [
+    {
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "fullName": "Ministerio de Espacio Público e Higiene Urbana",
+      "vehicles": 273,
+      "mean": 11.7,
+      "median": 12,
+      "q1": 9.0,
+      "q3": 14.0,
+      "whiskerMin": 2,
+      "whiskerMax": 21,
+      "outliers": [
+        {
+          "plate": "VBJ571",
+          "make": "M.BENZ",
+          "model": "1514",
+          "year": 1980,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 46,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "CGN910",
+          "make": "CHEVROLET",
+          "model": "NPR",
+          "year": 1998,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 28,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "BCA079",
+          "make": "BOBCAT",
+          "model": "S510",
+          "year": 1999,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 27,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "CSZ211",
+          "make": "IVECO",
+          "model": "120 E 15",
+          "year": 1999,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 27,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "DFH515",
+          "make": "M.BENZ",
+          "model": "710",
+          "year": 2000,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 26,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "DQT649",
+          "make": "PEUGEOT",
+          "model": "PARTNER",
+          "year": 2000,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 26,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "DST929",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2001,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 25,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "EGX251",
+          "make": "FORD",
+          "model": "RANGER",
+          "year": 2003,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 23,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "EMJ725",
+          "make": "FORD",
+          "model": "CARGO",
+          "year": 2004,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 22,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "ENH635",
+          "make": "FORD",
+          "model": "F-4000",
+          "year": 2004,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 22,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "EQF368",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2004,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 22,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "EQF394",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2004,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 22,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        },
+        {
+          "plate": "EXG090",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2004,
+          "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+          "age": 22,
+          "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+        }
+      ]
+    },
+    {
+      "ministry": "MCGC - Ministerio de Cultura",
+      "fullName": "Ministerio de Cultura",
+      "vehicles": 32,
+      "mean": 11.1,
+      "median": 10.0,
+      "q1": 9.0,
+      "q3": 13.2,
+      "whiskerMin": 4,
+      "whiskerMax": 16,
+      "outliers": [
+        {
+          "plate": "DST931",
+          "make": "M.BENZ",
+          "model": "L-1620",
+          "year": 2001,
+          "ministry": "MCGC - Ministerio de Cultura",
+          "age": 25,
+          "ministryFullName": "Ministerio de Cultura"
+        },
+        {
+          "plate": "EGJ210",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2005,
+          "ministry": "MCGC - Ministerio de Cultura",
+          "age": 21,
+          "ministryFullName": "Ministerio de Cultura"
+        },
+        {
+          "plate": "AH049JF",
+          "make": "IVECO",
+          "model": "DL-170",
+          "year": 2024,
+          "ministry": "MCGC - Ministerio de Cultura",
+          "age": 2,
+          "ministryFullName": "Ministerio de Cultura"
+        }
+      ]
+    },
+    {
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "fullName": "Ministerio de Hacienda y Finanzas",
+      "vehicles": 80,
+      "mean": 10.8,
+      "median": 11.0,
+      "q1": 8.0,
+      "q3": 14.0,
+      "whiskerMin": 2,
+      "whiskerMax": 22,
+      "outliers": [
+        {
+          "plate": "DDJ436",
+          "make": "RENAULT",
+          "model": "KANGOO",
+          "year": 2000,
+          "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+          "age": 26,
+          "ministryFullName": "Ministerio de Hacienda y Finanzas"
+        },
+        {
+          "plate": "DUS434",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2001,
+          "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+          "age": 25,
+          "ministryFullName": "Ministerio de Hacienda y Finanzas"
+        }
+      ]
+    },
+    {
+      "ministry": "MJGC - Ministerio de Justicia",
+      "fullName": "Ministerio de Justicia",
+      "vehicles": 94,
+      "mean": 10.4,
+      "median": 10.0,
+      "q1": 7.0,
+      "q3": 13.0,
+      "whiskerMin": 2,
+      "whiskerMax": 21,
+      "outliers": []
+    },
+    {
+      "ministry": "AJG - Jefatura de Gobierno",
+      "fullName": "Jefatura de Gobierno",
+      "vehicles": 260,
+      "mean": 10.2,
+      "median": 10.0,
+      "q1": 6.5,
+      "q3": 13.0,
+      "whiskerMin": 2,
+      "whiskerMax": 20,
+      "outliers": [
+        {
+          "plate": "TSP314",
+          "make": "M.BENZ",
+          "model": "1514",
+          "year": 1985,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 41,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "BWT577",
+          "make": "M.BENZ",
+          "model": "1218",
+          "year": 1997,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 29,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "CCC538",
+          "make": "M.BENZ",
+          "model": "710",
+          "year": 1998,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 28,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "CXU488",
+          "make": "CHEVROLET",
+          "model": "NPR",
+          "year": 1999,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 27,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "DAH693",
+          "make": "FORD",
+          "model": "F-4000",
+          "year": 1999,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 27,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "DJM861",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2000,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 26,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "DJM867",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2000,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 26,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "DWF467",
+          "make": "M.BENZ",
+          "model": "1720",
+          "year": 2001,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 25,
+          "ministryFullName": "Jefatura de Gobierno"
+        },
+        {
+          "plate": "ECZ156",
+          "make": "PEUGEOT",
+          "model": "BOXER",
+          "year": 2003,
+          "ministry": "AJG - Jefatura de Gobierno",
+          "age": 23,
+          "ministryFullName": "Jefatura de Gobierno"
+        }
+      ]
+    },
+    {
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "fullName": "Jefatura de Gabinete de Ministros",
+      "vehicles": 52,
+      "mean": 9.8,
+      "median": 10.0,
+      "q1": 5.0,
+      "q3": 14.0,
+      "whiskerMin": 2,
+      "whiskerMax": 20,
+      "outliers": []
+    },
+    {
+      "ministry": "MSGC - Ministerio de Salud",
+      "fullName": "Ministerio de Salud",
+      "vehicles": 216,
+      "mean": 9.8,
+      "median": 9.0,
+      "q1": 6.8,
+      "q3": 12.0,
+      "whiskerMin": 2,
+      "whiskerMax": 19,
+      "outliers": [
+        {
+          "plate": "DAR748",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 1999,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 27,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "DJM860",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2000,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 26,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "DNU508",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2000,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 26,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "DPC224",
+          "make": "TOYOTA",
+          "model": "HILUX",
+          "year": 2000,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 26,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "DQT678",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2000,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 26,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "DSM779",
+          "make": "M.BENZ",
+          "model": "710",
+          "year": 2001,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 25,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "EED625",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2004,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 22,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "ERP068",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2005,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 21,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "FIY875",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2005,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 21,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "FIY877",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2005,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 21,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "FIY888",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2005,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 21,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "FHN324",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2006,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 20,
+          "ministryFullName": "Ministerio de Salud"
+        },
+        {
+          "plate": "FLA718",
+          "make": "PEUGEOT",
+          "model": "PARTNER",
+          "year": 2006,
+          "ministry": "MSGC - Ministerio de Salud",
+          "age": 20,
+          "ministryFullName": "Ministerio de Salud"
+        }
+      ]
+    },
+    {
+      "ministry": "AVJG - Vicejefatura de Gobierno",
+      "fullName": "Vicejefatura de Gobierno",
+      "vehicles": 62,
+      "mean": 9.8,
+      "median": 10.0,
+      "q1": 8.2,
+      "q3": 12.0,
+      "whiskerMin": 3,
+      "whiskerMax": 17,
+      "outliers": [
+        {
+          "plate": "DEE658",
+          "make": "FORD",
+          "model": "CARGO",
+          "year": 2000,
+          "ministry": "AVJG - Vicejefatura de Gobierno",
+          "age": 26,
+          "ministryFullName": "Vicejefatura de Gobierno"
+        },
+        {
+          "plate": "EWK990",
+          "make": "TOYOTA",
+          "model": "HILUX",
+          "year": 2005,
+          "ministry": "AVJG - Vicejefatura de Gobierno",
+          "age": 21,
+          "ministryFullName": "Vicejefatura de Gobierno"
+        },
+        {
+          "plate": "FMM374",
+          "make": "FORD",
+          "model": "RANGER",
+          "year": 2006,
+          "ministry": "AVJG - Vicejefatura de Gobierno",
+          "age": 20,
+          "ministryFullName": "Vicejefatura de Gobierno"
+        },
+        {
+          "plate": "AG809JH",
+          "make": "RENAULT",
+          "model": "LOGAN",
+          "year": 2024,
+          "ministry": "AVJG - Vicejefatura de Gobierno",
+          "age": 2,
+          "ministryFullName": "Vicejefatura de Gobierno"
+        },
+        {
+          "plate": "AH049JG",
+          "make": "RENAULT",
+          "model": "LOGAN",
+          "year": 2024,
+          "ministry": "AVJG - Vicejefatura de Gobierno",
+          "age": 2,
+          "ministryFullName": "Vicejefatura de Gobierno"
+        }
+      ]
+    },
+    {
+      "ministry": "MDECGC - Ministerio de Desarrollo Económico",
+      "fullName": "Ministerio de Desarrollo Económico",
+      "vehicles": 11,
+      "mean": 9.2,
+      "median": 9,
+      "q1": 8.0,
+      "q3": 12.0,
+      "whiskerMin": 4,
+      "whiskerMax": 13,
+      "outliers": []
+    },
+    {
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "fullName": "Ministerio de Desarrollo Humano y Hábitat",
+      "vehicles": 104,
+      "mean": 9.2,
+      "median": 9.0,
+      "q1": 4.0,
+      "q3": 13.0,
+      "whiskerMin": 2,
+      "whiskerMax": 24,
+      "outliers": [
+        {
+          "plate": "CTY049",
+          "make": "M.BENZ",
+          "model": "OHL 1621",
+          "year": 1999,
+          "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+          "age": 27,
+          "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat"
+        },
+        {
+          "plate": "CTZ238",
+          "make": "FORD",
+          "model": "F-4000",
+          "year": 1999,
+          "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+          "age": 27,
+          "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat"
+        }
+      ]
+    },
+    {
+      "ministry": "MEDGC - Ministerio de Educación",
+      "fullName": "Ministerio de Educación",
+      "vehicles": 48,
+      "mean": 8.9,
+      "median": 8.0,
+      "q1": 4.0,
+      "q3": 12.2,
+      "whiskerMin": 2,
+      "whiskerMax": 21,
+      "outliers": [
+        {
+          "plate": "CQL621",
+          "make": "FORD",
+          "model": "RANGER",
+          "year": 1999,
+          "ministry": "MEDGC - Ministerio de Educación",
+          "age": 27,
+          "ministryFullName": "Ministerio de Educación"
+        }
+      ]
+    },
+    {
+      "ministry": "MIGC - Ministerio de Infraestructura",
+      "fullName": "Ministerio de Infraestructura",
+      "vehicles": 395,
+      "mean": 8.0,
+      "median": 8,
+      "q1": 4.0,
+      "q3": 10.0,
+      "whiskerMin": 2,
+      "whiskerMax": 18,
+      "outliers": [
+        {
+          "plate": "DTD064",
+          "make": "TOYOTA",
+          "model": "HILUX",
+          "year": 2001,
+          "ministry": "MIGC - Ministerio de Infraestructura",
+          "age": 25,
+          "ministryFullName": "Ministerio de Infraestructura"
+        },
+        {
+          "plate": "EXU735",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2005,
+          "ministry": "MIGC - Ministerio de Infraestructura",
+          "age": 21,
+          "ministryFullName": "Ministerio de Infraestructura"
+        },
+        {
+          "plate": "FLA756",
+          "make": "M.BENZ",
+          "model": "SPRINTER",
+          "year": 2006,
+          "ministry": "MIGC - Ministerio de Infraestructura",
+          "age": 20,
+          "ministryFullName": "Ministerio de Infraestructura"
+        }
+      ]
+    }
+  ],
   "primaryGroups": [
     {
       "name": "Peajes y barreras de autopista",

@@ -50,6 +50,30 @@ h1 { max-width: 760px; margin: 14px 0 20px; font-family: Georgia, "Times New Rom
 .filter-result { margin-top: 10px; color: var(--muted); font-size: 13px; }
 
 .dashboard-section { margin-top: 44px; margin-bottom: 44px; }
+.chapter-heading { padding-top: 6px; border-top: 1px solid var(--ink); }
+.chapter-heading > span { display: block; margin: 18px 0 8px; color: var(--blue); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.chapter-heading h2 { font-size: 34px; }
+.chapter-note { max-width: 680px; margin: 10px 0 30px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.fleet-summary { border-top: 1px solid var(--ink); }
+.fleet-block { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+.fleet-block h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 400; }
+.fleet-block > p,
+.boxplot-heading p { margin: 7px 0 24px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.fleet-bars { display: flex; flex-direction: column; gap: 16px; }
+.fleet-bar-label { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 5px; font-size: 12px; }
+.fleet-bar-label b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fleet-bar-label small { color: var(--muted); font-weight: 400; }
+.fleet-bar-track { height: 8px; background: #edf1f3; }
+.fleet-bar-track span { display: block; height: 100%; background: var(--blue); }
+.fleet-bar-note { margin-top: 4px; color: var(--muted); font-size: 10px; }
+.boxplot { display: block; width: 100%; min-width: 820px; }
+.box-label { fill: #222; font-size: 10px; }
+.whisker { stroke: #666; stroke-width: 1; }
+.box { fill: #dceaf1; stroke: var(--blue); stroke-width: 1; }
+.median { stroke: #111; stroke-width: 2; }
+.mean-dot { fill: var(--blue); stroke: #fff; stroke-width: 1; }
+.outlier-dot { fill: var(--red); stroke: #fff; stroke-width: .75; }
+.fines-heading { margin-top: 82px; margin-bottom: 24px; }
 .kpis { display: block; border-top: 1px solid var(--ink); }
 .kpi-card { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(120px, auto) minmax(220px, 1.2fr); gap: 22px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--soft-line); }
 .kpi-card strong { font-size: 28px; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
@@ -165,6 +189,8 @@ footer p { max-width: 680px; margin: 6px 0 0; color: var(--muted); font-size: 12
   .rank-panel li em { grid-column: 2 / 4; }
   .two-columns.uneven { display: block; width: min(100% - 24px, 860px); }
   .two-columns.uneven > .panel + .panel { margin-top: 58px; }
+  .fleet-bar-label { align-items: flex-start; }
+  .chapter-heading h2 { font-size: 30px; }
 }
 
 @media (min-width: 681px) and (max-width: 980px) {

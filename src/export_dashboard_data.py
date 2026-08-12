@@ -10,6 +10,7 @@ import csv
 import json
 import sqlite3
 from pathlib import Path
+from statistics import mean, median, quantiles
 
 
 RISK_GROUPS = {
@@ -49,6 +50,27 @@ def load_authorities(path: Path) -> dict[str, dict[str, str]]:
     return authorities
 
 
+def age_summary(vehicles: list[dict]) -> dict:
+    ages = sorted(vehicle["age"] for vehicle in vehicles)
+    q1, _, q3 = quantiles(ages, n=4, method="inclusive")
+    iqr = q3 - q1
+    lower_fence = q1 - 1.5 * iqr
+    upper_fence = q3 + 1.5 * iqr
+    inliers = [age for age in ages if lower_fence <= age <= upper_fence]
+    outliers = [vehicle for vehicle in vehicles if vehicle["age"] < lower_fence or vehicle["age"] > upper_fence]
+    outliers.sort(key=lambda vehicle: (-vehicle["age"], vehicle["plate"]))
+    return {
+        "vehicles": len(ages),
+        "mean": round(mean(ages), 1),
+        "median": round(median(ages), 1),
+        "q1": round(q1, 1),
+        "q3": round(q3, 1),
+        "whiskerMin": min(inliers),
+        "whiskerMax": max(inliers),
+        "outliers": outliers,
+    }
+
+
 def rows(connection: sqlite3.Connection, sql: str, params: tuple = ()) -> list[dict]:
     cursor = connection.execute(sql, params)
     columns = [column[0] for column in cursor.description]
@@ -71,6 +93,39 @@ def main() -> None:
     risk_placeholders = ",".join("?" for _ in RISK_GROUPS)
     risk_params = tuple(sorted(RISK_GROUPS))
     authorities = load_authorities(args.authorities)
+
+    fleet_vehicles = rows(connection, """
+        SELECT patente AS plate, marca AS make, modelo AS model, anio AS year,
+               ministerio AS ministry
+        FROM vehiculos ORDER BY ministerio, patente
+    """)
+    for vehicle in fleet_vehicles:
+        vehicle["age"] = 2026 - vehicle["year"]
+        vehicle["ministryFullName"] = full_ministry_name(vehicle["ministry"])
+
+    fleet_groups: dict[str, list[dict]] = {}
+    for vehicle in fleet_vehicles:
+        fleet_groups.setdefault(vehicle["ministry"], []).append(vehicle)
+
+    fleet_by_ministry = []
+    fleet_age_by_ministry = []
+    for ministry, ministry_vehicles in fleet_groups.items():
+        summary = age_summary(ministry_vehicles)
+        fleet_by_ministry.append({
+            "ministry": ministry,
+            "fullName": full_ministry_name(ministry),
+            "vehicles": len(ministry_vehicles),
+            "share": round(100 * len(ministry_vehicles) / len(fleet_vehicles), 1),
+            "meanAge": summary["mean"],
+        })
+        fleet_age_by_ministry.append({
+            "ministry": ministry,
+            "fullName": full_ministry_name(ministry),
+            **summary,
+        })
+    fleet_by_ministry.sort(key=lambda item: (-item["vehicles"], item["fullName"]))
+    fleet_age_by_ministry.sort(key=lambda item: (-item["mean"], item["fullName"]))
+    fleet_age_overall = age_summary(fleet_vehicles)
 
     kpis = {
         "fleetVehicles": scalar(connection, "SELECT COUNT(*) FROM vehiculos"),
@@ -177,8 +232,12 @@ def main() -> None:
             "riskDefinition": sorted(RISK_GROUPS),
             "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
             "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
+            "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
         },
         "kpis": kpis,
+        "fleetByMinistry": fleet_by_ministry,
+        "fleetAgeOverall": fleet_age_overall,
+        "fleetAgeByMinistry": fleet_age_by_ministry,
         "primaryGroups": primary_groups,
         "detectedGroups": detected_groups,
         "ministries": ministries,

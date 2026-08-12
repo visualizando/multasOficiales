@@ -12,6 +12,8 @@ El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados
 
 ## Gráficos incluidos
 
+- panorama completo de la flota por organismo;
+- boxplots de antigüedad estimada por organismo, con promedio, mediana y vehículos atípicos;
 - frecuencia por grupo principal y por todas las imputaciones detectadas;
 - evolución entre cortes: persiste, nueva y ya no visible;
 - scatter por vehículo: cantidad de actas versus proporción con conductas de riesgo;
@@ -20,6 +22,8 @@ El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados
 - serie mensual según fecha de infracción.
 
 La sección de organismos vincula cada repartición con la autoridad superior registrada en el padrón de funcionarios de 2025. Esa referencia sirve para exploración y debe verificarse antes de publicar, porque el corte de autoridades no coincide con el corte actual de multas.
+
+La antigüedad de la flota es una estimación calculada como `2026 - año de modelo`. Los outliers se identifican por organismo mediante la regla de Tukey: valores fuera de 1,5 veces el rango intercuartílico. El año de modelo no necesariamente coincide con el año de incorporación del vehículo a la flota.
 
 ## Indicador de riesgo
 

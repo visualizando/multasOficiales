@@ -23,6 +23,40 @@ function HorizontalBars({ items }: { items: { name: string; acts: number }[] }) 
   </div>)}</div>;
 }
 
+function FleetBars() {
+  const max = Math.max(...data.fleetByMinistry.map((item) => item.vehicles));
+  return <div className="fleet-bars">{data.fleetByMinistry.map((item) => <div className="fleet-bar" key={item.ministry}>
+    <div className="fleet-bar-label"><span>{item.fullName}</span><b>{nf.format(item.vehicles)} <small>({one.format(item.share)}%)</small></b></div>
+    <div className="fleet-bar-track"><span style={{ width: `${100 * item.vehicles / max}%` }} /></div>
+    <div className="fleet-bar-note">Antigüedad promedio: {one.format(item.meanAge)} años</div>
+  </div>)}</div>;
+}
+
+function FleetAgeBoxPlot() {
+  const groups = data.fleetAgeByMinistry;
+  const width = 920, labelWidth = 310, rightPad = 36, top = 34, rowHeight = 45;
+  const maxAge = Math.ceil(Math.max(...groups.flatMap((group) => [group.whiskerMax, ...group.outliers.map((item) => item.age)])) / 10) * 10;
+  const height = top + groups.length * rowHeight + 36;
+  const x = (age: number) => labelWidth + (age / maxAge) * (width - labelWidth - rightPad);
+  const ticks = Array.from({ length: maxAge / 10 + 1 }, (_, index) => index * 10);
+  return <div className="chart-scroll"><svg className="boxplot" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Distribución de la antigüedad estimada de la flota por organismo">
+    {ticks.map((tick) => <g key={tick}><line x1={x(tick)} x2={x(tick)} y1={top-16} y2={height-26} className="grid-line vertical"/><text x={x(tick)} y={16} textAnchor="middle" className="axis-label">{tick} años</text></g>)}
+    {groups.map((group, index) => {
+      const y = top + index * rowHeight;
+      return <g key={group.ministry}>
+        <text x="0" y={y+4} className="box-label">{group.fullName}</text>
+        <line x1={x(group.whiskerMin)} x2={x(group.whiskerMax)} y1={y} y2={y} className="whisker"/>
+        <line x1={x(group.whiskerMin)} x2={x(group.whiskerMin)} y1={y-6} y2={y+6} className="whisker"/>
+        <line x1={x(group.whiskerMax)} x2={x(group.whiskerMax)} y1={y-6} y2={y+6} className="whisker"/>
+        <rect x={x(group.q1)} y={y-10} width={Math.max(x(group.q3)-x(group.q1),1)} height="20" className="box"/>
+        <line x1={x(group.median)} x2={x(group.median)} y1={y-10} y2={y+10} className="median"/>
+        <circle cx={x(group.mean)} cy={y} r="4" className="mean-dot"><title>{group.fullName}: promedio {one.format(group.mean)} años; mediana {one.format(group.median)} años</title></circle>
+        {group.outliers.map((vehicle) => <circle key={vehicle.plate} cx={x(vehicle.age)} cy={y} r="3.5" className="outlier-dot"><title>{vehicle.plate} · {vehicle.make} {vehicle.model} · año {vehicle.year} · {vehicle.age} años estimados · {vehicle.ministryFullName}</title></circle>)}
+      </g>;
+    })}
+  </svg></div>;
+}
+
 function MonthlyChart() {
   const points = data.monthly;
   const width = 900, height = 240, pad = 24;
@@ -77,6 +111,20 @@ export default function Home() {
       <div className="hero-grid"><div><span className="kicker">Informe preliminar · CABA</span><h1>¿Qué cuentan las multas de los vehículos oficiales?</h1><p className="lede">Resultados iniciales para revisar patrones, comparar organismos y decidir qué hallazgos requieren un análisis más profundo.</p></div>
       <div className="hero-note"><span>Lectura editorial</span><strong>{one.format(100*data.kpis.currentCabaVehicles/data.kpis.fleetVehicles)}%</strong><p>de la flota tiene al menos un acta vigente en CABA.</p></div></div>
     </header>
+
+    <section className="dashboard-section fleet-overview">
+      <div className="chapter-heading"><span>Flota total</span><h2>Panorama de los vehículos oficiales</h2></div>
+      <p className="chapter-note">Composición completa del padrón, independientemente de que cada vehículo tenga o no multas.</p>
+      <div className="fleet-summary">
+        <Kpi value={data.fleetAgeOverall.vehicles} label="Vehículos registrados" note="todos con año de modelo informado"/>
+        <Kpi value={`${one.format(data.fleetAgeOverall.mean)} años`} label="Antigüedad promedio" note={`mediana: ${one.format(data.fleetAgeOverall.median)} años`}/>
+        <Kpi value={data.fleetAgeOverall.outliers.length} label="Móviles atípicos" note="fuera de 1,5 rangos intercuartílicos"/>
+      </div>
+      <article className="fleet-block"><h3>Distribución por organismo</h3><p>El largo de la barra representa cantidad de vehículos; el porcentaje refiere al total de la flota.</p><FleetBars/></article>
+      <article className="fleet-block"><div className="boxplot-heading"><div><h3>Antigüedad y vehículos atípicos</h3><p>Caja: 50% central · línea: mediana · punto azul: promedio · puntos rojos: outliers.</p></div></div><FleetAgeBoxPlot/><div className="method-note">{data.meta.fleetAgeCaveat}</div></article>
+    </section>
+
+    <section className="dashboard-section chapter-heading fines-heading"><span>Infracciones</span><h2>Panorama de las actas vigentes</h2></section>
 
     <section className="filter-strip"><label htmlFor="ministry">Filtrar vehículos por organismo</label><select id="ministry" value={ministry} onChange={(event) => setMinistry(event.target.value)}><option>Todos</option>{ministries.map((item) => <option key={item} value={item}>{fullMinistry(item)}</option>)}</select><div className="filter-result"><b>{nf.format(vehicles.length)}</b> vehículos · <b>{nf.format(totalVisible)}</b> actas</div></section>
 
