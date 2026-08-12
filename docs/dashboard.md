@@ -8,6 +8,18 @@ El dashboard sirve como mesa de exploración previa a la producción gráfica de
 2. Instalar una sola vez las dependencias dentro de `dashboard` con `npm install`.
 3. Ejecutar `scripts/build_dashboard.cmd`.
 
+## Versión estática para DreamHost
+
+Dentro de `dashboard`, ejecutar:
+
+```bash
+npm run build:dreamhost
+```
+
+El comando genera `dashboard/dist-static/`. Para publicar en un hosting compartido, subir por SFTP **el contenido de esa carpeta** al directorio raíz del subdominio. No subir `dist/`, el repositorio completo, los CSV ni la base SQLite.
+
+La salida incluye un `index.html`, los recursos necesarios y un `.htaccess` mínimo que desactiva el listado de directorios. Está preparada para instalarse en la raíz de un dominio o subdominio; las rutas absolutas de recursos no están diseñadas para una subcarpeta como `dominio.com/pruebas/`.
+
 El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados en `dashboard/app/data/dashboard-data.json`. No exporta descripciones ni filas individuales.
 
 ## Gráficos incluidos
