@@ -16,7 +16,7 @@ test("renderiza el explorador de multas", async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
   const html = await response.text();
-  assert.match(html, /Multas oficiales — explorador de datos/i);
+  assert.match(html, /Multas oficiales — informe preliminar/i);
   assert.match(html, /¿Qué cuentan las multas de los vehículos oficiales\?/i);
   assert.match(html, /49\.648/);
   assert.match(html, /Mapa de riesgo por vehículo/i);

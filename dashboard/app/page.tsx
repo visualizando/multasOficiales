@@ -73,8 +73,8 @@ export default function Home() {
   const evolutionCaba = Object.fromEntries(data.evolution.filter(item => item.universe === "caba_principal").map(item => [item.status,item.acts]));
 
   return <main>
-    <header className="hero"><nav><span className="brand-mark">MO</span><span>Multas oficiales / laboratorio de datos</span><span className="status"><i /> corte actual</span></nav>
-      <div className="hero-grid"><div><span className="kicker">Explorador preliminar · CABA</span><h1>¿Qué cuentan las multas de los vehículos oficiales?</h1><p className="lede">Una mesa de trabajo para detectar patrones, comparar organismos y encontrar los gráficos que merecen una producción final.</p></div>
+    <header className="hero"><nav><span className="brand-mark">MO</span><span>Multas oficiales / informe de trabajo</span><span className="status"><i /> corte actual</span></nav>
+      <div className="hero-grid"><div><span className="kicker">Informe preliminar · CABA</span><h1>¿Qué cuentan las multas de los vehículos oficiales?</h1><p className="lede">Resultados iniciales para revisar patrones, comparar organismos y decidir qué hallazgos requieren un análisis más profundo.</p></div>
       <div className="hero-note"><span>Lectura editorial</span><strong>{one.format(100*data.kpis.currentCabaVehicles/data.kpis.fleetVehicles)}%</strong><p>de la flota tiene al menos un acta vigente en CABA.</p></div></div>
     </header>
 
@@ -96,6 +96,6 @@ export default function Home() {
 
     <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">06</span><h2>Cuándo ocurrieron las actas que siguen vigentes</h2></div><span className="legend">2020—2026</span></div><p className="panel-note">Es fecha de infracción, no fecha de consulta. Los meses recientes pueden estar incompletos.</p><MonthlyChart/></section>
 
-    <footer><div><b>Multas oficiales</b><p>Dashboard exploratorio para decidir enfoques, métricas y visualizaciones finales.</p></div><div><b>Criterio</b><p>La unidad principal es el acta. Las imputaciones múltiples se analizan aparte y los montos no se duplican.</p></div><div><b>Filtro activo</b><p>{ministry === "Todos" ? "Toda la flota oficial" : ministry} · {nf.format(newVisible)} actas nuevas.</p></div></footer>
+    <footer><div><b>Multas oficiales</b><p>Informe preliminar para decidir enfoques, métricas y visualizaciones finales.</p></div><div><b>Criterio</b><p>La unidad principal es el acta. Las imputaciones múltiples se analizan aparte y los montos no se duplican.</p></div><div><b>Filtro activo</b><p>{ministry === "Todos" ? "Toda la flota oficial" : ministry} · {nf.format(newVisible)} actas nuevas.</p></div></footer>
   </main>;
 }
