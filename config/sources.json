@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "taxonomy": {
     "path": "config/taxonomia_infracciones.json"
   },
@@ -24,6 +24,12 @@
       "original_name": "reporte_andy_tareas.xlsx",
       "extracted_at": null,
       "description": "Corte más reciente de multas"
+    },
+    "autoridades": {
+      "path": "data/raw/autoridades_superiores_y_funcionarios_2025.csv",
+      "format": "csv",
+      "encoding": "latin-1",
+      "description": "Padrón 2025 de autoridades superiores y funcionarios del GCBA"
     }
   }
 }

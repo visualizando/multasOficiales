@@ -59,6 +59,14 @@ h1 { max-width: 760px; margin: 14px 0 20px; font-family: Georgia, "Times New Rom
 .two-columns,
 .two-columns.uneven { display: block; }
 .two-columns > .panel + .panel { margin-top: 58px; }
+.two-columns.uneven {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, .75fr);
+  gap: 38px;
+  align-items: start;
+  width: min(1180px, calc(100% - 40px));
+}
+.two-columns.uneven > .panel + .panel { margin-top: 0; }
 .panel,
 .panel.wide { padding: 28px 0 0; border: 0; border-top: 1px solid var(--ink); background: transparent; box-shadow: none; }
 .panel-heading { display: block; }
@@ -111,6 +119,8 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px;
 .ministry-table button:hover,
 .ministry-table button.selected { background: #eee; }
 .ministry-table small { display: block; margin-top: 3px; color: var(--muted); font-weight: 400; }
+.ministry-table small.authority { margin-top: 7px; color: #333; line-height: 1.35; }
+.source-note { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
 .rank-panel ol { margin: 0; padding: 0; list-style: none; counter-reset: rank; }
 .rank-panel li { counter-increment: rank; display: grid; grid-template-columns: 34px 1fr auto auto; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--soft-line); }
@@ -144,4 +154,11 @@ footer p { max-width: 680px; margin: 6px 0 0; color: var(--muted); font-size: 12
   .ministry-table button { grid-template-columns: minmax(110px, 1fr) repeat(3, .5fr); gap: 5px; padding-left: 2px; padding-right: 2px; }
   .rank-panel li { grid-template-columns: 28px 1fr auto; }
   .rank-panel li em { grid-column: 2 / 4; }
+  .two-columns.uneven { display: block; width: min(100% - 24px, 860px); }
+  .two-columns.uneven > .panel + .panel { margin-top: 58px; }
+}
+
+@media (min-width: 681px) and (max-width: 980px) {
+  .two-columns.uneven { display: block; width: min(860px, calc(100% - 40px)); }
+  .two-columns.uneven > .panel + .panel { margin-top: 58px; }
 }

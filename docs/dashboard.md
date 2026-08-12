@@ -19,6 +19,8 @@ El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados
 - ranking de vehículos;
 - serie mensual según fecha de infracción.
 
+La sección de organismos vincula cada repartición con la autoridad superior registrada en el padrón de funcionarios de 2025. Esa referencia sirve para exploración y debe verificarse antes de publicar, porque el corte de autoridades no coincide con el corte actual de multas.
+
 ## Indicador de riesgo
 
 Es exploratorio, no una escala legal de gravedad. Cuenta actas que contienen al menos una imputación de estos grupos: velocidad; semáforos y cruces ferroviarios; peatones y prioridad de paso; celular y otras distracciones; cinturón y casco; alcohol y drogas; maniobras y conducción riesgosa.
@@ -31,4 +33,3 @@ La definición está centralizada en `RISK_GROUPS` dentro del exportador. Antes 
 - Fuera de CABA se muestra como universo exploratorio separado.
 - Los montos pertenecen al acta y nunca deben sumarse desde la tabla de imputaciones múltiples.
 - La serie temporal refleja la fecha de infracción de las actas aún vigentes, no el flujo mensual completo de nuevas infracciones.
-

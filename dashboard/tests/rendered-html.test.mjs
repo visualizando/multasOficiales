@@ -32,4 +32,6 @@ test("el export agregado conserva las invariantes principales", async () => {
   assert.equal(new Set(payload.vehicles.map((item) => item.plate)).size, payload.vehicles.length);
   assert.ok(payload.vehicles.every((item) => item.riskShare >= 0 && item.riskShare <= 100));
   assert.ok(payload.vehicles.every((item) => item.newActs <= item.acts));
+  assert.ok(payload.vehicles.every((item) => item.make && item.model && item.ministry));
+  assert.ok(payload.ministries.every((item) => item.fullName && item.authority?.name && item.authority?.role));
 });

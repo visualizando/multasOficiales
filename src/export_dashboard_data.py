@@ -6,6 +6,7 @@ No publica filas individuales ni descripciones: solamente tablas resumen.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sqlite3
 from pathlib import Path
@@ -21,6 +22,32 @@ RISK_GROUPS = {
     "Maniobras y conducción riesgosa",
 }
 
+MINISTRY_ALIASES = {
+    "Jefatura de Gobierno": "Jefe de Gobierno",
+}
+
+
+def full_ministry_name(value: str) -> str:
+    return value.split(" - ", 1)[1] if " - " in value else value
+
+
+def load_authorities(path: Path) -> dict[str, dict[str, str]]:
+    """Devuelve una autoridad superior por organismo, según el padrón 2025."""
+    with path.open(encoding="latin-1", newline="") as source:
+        source_rows = list(csv.DictReader(source))
+
+    authorities: dict[str, dict[str, str]] = {}
+    for row in source_rows:
+        ministry = row["ministerio"].strip()
+        if row["desc_rep"].strip() != ministry or row["car_sit_rev"].strip() != "Activo":
+            continue
+        authorities[ministry] = {
+            "name": " ".join(row["ayn"].split()),
+            "role": " ".join(row["lit_puesto"].split()),
+            "sourceYear": "2025",
+        }
+    return authorities
+
 
 def rows(connection: sqlite3.Connection, sql: str, params: tuple = ()) -> list[dict]:
     cursor = connection.execute(sql, params)
@@ -35,6 +62,7 @@ def scalar(connection: sqlite3.Connection, sql: str, params: tuple = ()):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", type=Path, default=Path("data/processed/multas_oficiales.sqlite"))
+    parser.add_argument("--authorities", type=Path, default=Path("data/raw/autoridades_superiores_y_funcionarios_2025.csv"))
     parser.add_argument("--output", type=Path, default=Path("dashboard/app/data/dashboard-data.json"))
     args = parser.parse_args()
 
@@ -42,6 +70,7 @@ def main() -> None:
     connection.row_factory = sqlite3.Row
     risk_placeholders = ",".join("?" for _ in RISK_GROUPS)
     risk_params = tuple(sorted(RISK_GROUPS))
+    authorities = load_authorities(args.authorities)
 
     kpis = {
         "fleetVehicles": scalar(connection, "SELECT COUNT(*) FROM vehiculos"),
@@ -85,6 +114,13 @@ def main() -> None:
         FROM fleet f LEFT JOIN current c USING (ministerio)
         ORDER BY acts DESC
     """, risk_params)
+    for ministry in ministries:
+        full_name = full_ministry_name(ministry["ministry"])
+        authority_key = MINISTRY_ALIASES.get(full_name, full_name)
+        if authority_key not in authorities:
+            raise ValueError(f"No se encontró autoridad superior para {full_name}")
+        ministry["fullName"] = full_name
+        ministry["authority"] = authorities[authority_key]
 
     evolution = rows(connection, """
         SELECT universo_analisis AS universe, estado_comparacion AS status,
@@ -111,6 +147,7 @@ def main() -> None:
           WHERE universo_analisis='caba_principal' AND estado_comparacion='nueva'
         )
         SELECT m.patente AS plate, m.ministerio AS ministry,
+               MAX(m.marca) AS make, MAX(m.modelo) AS model, MAX(m.anio) AS year,
                COUNT(*) AS acts, SUM(COALESCE(r.isRisk,0)) AS riskActs,
                ROUND(100.0*SUM(COALESCE(r.isRisk,0))/COUNT(*),1) AS riskShare,
                SUM(COALESCE(n.isNew,0)) AS newActs
@@ -139,6 +176,7 @@ def main() -> None:
             "scope": "Actas vigentes en el corte actual, universo CABA",
             "riskDefinition": sorted(RISK_GROUPS),
             "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
+            "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
         },
         "kpis": kpis,
         "primaryGroups": primary_groups,
