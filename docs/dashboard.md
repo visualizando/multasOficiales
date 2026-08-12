@@ -16,9 +16,9 @@ Dentro de `dashboard`, ejecutar:
 npm run build:dreamhost
 ```
 
-El comando genera `dashboard/dist-static/`. Para publicar en un hosting compartido, subir por SFTP **el contenido de esa carpeta** al directorio raíz del subdominio. No subir `dist/`, el repositorio completo, los CSV ni la base SQLite.
+El comando genera `dashboard/dist-static/` con las rutas preparadas para `https://test.soviet.com.ar/multas/`. Para publicar, subir por SFTP **el contenido de esa carpeta** al directorio remoto `multas/`. No subir la carpeta contenedora, `dist/`, el repositorio completo, los CSV ni la base SQLite.
 
-La salida incluye un `index.html`, los recursos necesarios y un `.htaccess` mínimo que desactiva el listado de directorios. Está preparada para instalarse en la raíz de un dominio o subdominio; las rutas absolutas de recursos no están diseñadas para una subcarpeta como `dominio.com/pruebas/`.
+La salida incluye un `index.html`, los recursos necesarios y un `.htaccess` mínimo que desactiva el listado de directorios. Si cambia la ruta pública, modificar el argumento `--base /multas/` del script `build:dreamhost`.
 
 El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados en `dashboard/app/data/dashboard-data.json`. No exporta descripciones ni filas individuales.
 

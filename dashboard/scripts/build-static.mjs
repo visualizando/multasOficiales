@@ -6,6 +6,13 @@ const dashboardRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const clientDir = path.join(dashboardRoot, "dist", "client");
 const serverEntry = path.join(dashboardRoot, "dist", "server", "index.js");
 const outputDir = path.join(dashboardRoot, "dist-static");
+const baseArgumentIndex = process.argv.indexOf("--base");
+const requestedBase = baseArgumentIndex >= 0 ? process.argv[baseArgumentIndex + 1] : "/";
+
+if (!requestedBase || !requestedBase.startsWith("/") || requestedBase.includes("..")) {
+  throw new Error(`Prefijo público inválido: ${requestedBase}`);
+}
+const publicBase = requestedBase === "/" ? "/" : `/${requestedBase.replace(/^\/+|\/+$/g, "")}/`;
 
 if (path.dirname(outputDir) !== dashboardRoot || path.basename(outputDir) !== "dist-static") {
   throw new Error(`Directorio de salida inesperado: ${outputDir}`);
@@ -37,7 +44,11 @@ if (!response.ok) {
   throw new Error(`No se pudo renderizar la portada estática: HTTP ${response.status}`);
 }
 
-const html = await response.text();
+const renderedHtml = await response.text();
+const html = publicBase === "/" ? renderedHtml : renderedHtml.replace(
+  /(src|href|content)=(["'])\/(?!\/)/g,
+  `$1=$2${publicBase}`,
+);
 if (!html.includes("Multas oficiales") || !html.includes("<script")) {
   throw new Error("El HTML generado no contiene el informe o sus scripts de interacción.");
 }
@@ -51,5 +62,5 @@ await writeFile(
 
 const outputHtml = await readFile(path.join(outputDir, "index.html"), "utf8");
 console.log(`Sitio estático generado en ${outputDir}`);
+console.log(`Ruta pública: ${publicBase}`);
 console.log(`index.html: ${outputHtml.length.toLocaleString("es-AR")} caracteres`);
-

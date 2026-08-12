@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vinext dev",
     "build": "vinext build",
-    "build:static": "npm run build && node scripts/build-static.mjs && node --test tests/static-build.test.mjs",
-    "build:dreamhost": "npm run build:static",
+    "build:static": "npm run build && node scripts/build-static.mjs",
+    "build:dreamhost": "npm run build && node scripts/build-static.mjs --base /multas/ && node --test tests/static-build.test.mjs",
     "start": "vinext start",
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",

@@ -13,6 +13,8 @@ test("genera una portada estática completa", async () => {
   assert.match(html, /Panorama de los vehículos oficiales/i);
   assert.match(html, /Mapa de riesgo por vehículo/i);
   assert.doesNotMatch(html, /dist\/server|wrangler\.json/i);
+  assert.match(html, /(?:src|href)=["']\/multas\//);
+  assert.doesNotMatch(html, /(?:src|href)=["']\/(?:_next|favicon|og)/);
 });
 
 test("incluye todos los recursos locales referenciados por la portada", async () => {
@@ -23,8 +25,10 @@ test("incluye todos los recursos locales referenciados por la portada", async ()
 
   assert.ok(references.length > 0);
   for (const reference of new Set(references)) {
-    await access(path.join(staticRoot, reference.replace(/^\//, "")));
+    const localReference = reference.startsWith("/multas/")
+      ? reference.slice("/multas/".length)
+      : reference.replace(/^\//, "");
+    await access(path.join(staticRoot, localReference));
   }
   await access(path.join(staticRoot, ".htaccess"));
 });
-
