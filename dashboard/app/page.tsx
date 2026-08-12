@@ -105,6 +105,7 @@ export default function Home() {
   const top10Share = 100*vehicles.slice(0,10).reduce((sum,v) => sum+v.acts,0)/Math.max(totalVisible,1);
   const topGroup = data.primaryGroups[0];
   const evolutionCaba = Object.fromEntries(data.evolution.filter(item => item.universe === "caba_principal").map(item => [item.status,item.acts]));
+  const unusuallyOldModelYear = 2026 - data.fleetAgeOverall.whiskerMax - 1;
 
   return <main>
     <header className="hero"><nav><span className="brand-mark">MO</span><span>Multas oficiales / informe de trabajo</span><span className="status"><i /> corte actual</span></nav>
@@ -118,10 +119,10 @@ export default function Home() {
       <div className="fleet-summary">
         <Kpi value={data.fleetAgeOverall.vehicles} label="Vehículos registrados" note="todos con año de modelo informado"/>
         <Kpi value={`${one.format(data.fleetAgeOverall.mean)} años`} label="Antigüedad promedio" note={`mediana: ${one.format(data.fleetAgeOverall.median)} años`}/>
-        <Kpi value={data.fleetAgeOverall.outliers.length} label="Móviles atípicos" note="fuera de 1,5 rangos intercuartílicos"/>
+        <Kpi value={data.fleetAgeOverall.outliers.length} label="Vehículos excepcionalmente antiguos" note={`modelos ${unusuallyOldModelYear} o anteriores`}/>
       </div>
       <article className="fleet-block"><h3>Distribución por organismo</h3><p>El largo de la barra representa cantidad de vehículos; el porcentaje refiere al total de la flota.</p><FleetBars/></article>
-      <article className="fleet-block"><div className="boxplot-heading"><div><h3>Antigüedad y vehículos atípicos</h3><p>Caja: 50% central · línea: mediana · punto azul: promedio · puntos rojos: outliers.</p></div></div><FleetAgeBoxPlot/><div className="method-note">{data.meta.fleetAgeCaveat}</div></article>
+      <article className="fleet-block"><div className="boxplot-heading"><div><h3>Antigüedad y vehículos excepcionalmente antiguos</h3><p>Caja: 50% central · línea: mediana · punto azul: promedio · puntos rojos: vehículos mucho más antiguos que el resto de su organismo.</p></div></div><FleetAgeBoxPlot/><div className="method-note">{data.meta.fleetAgeCaveat}</div></article>
     </section>
 
     <section className="dashboard-section chapter-heading fines-heading"><span>Infracciones</span><h2>Panorama de las actas vigentes</h2></section>

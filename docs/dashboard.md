@@ -13,7 +13,7 @@ El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados
 ## Gráficos incluidos
 
 - panorama completo de la flota por organismo;
-- boxplots de antigüedad estimada por organismo, con promedio, mediana y vehículos atípicos;
+- boxplots de antigüedad estimada por organismo, con promedio, mediana y vehículos excepcionalmente antiguos;
 - frecuencia por grupo principal y por todas las imputaciones detectadas;
 - evolución entre cortes: persiste, nueva y ya no visible;
 - scatter por vehículo: cantidad de actas versus proporción con conductas de riesgo;
