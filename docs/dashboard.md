@@ -32,6 +32,7 @@ El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados
 - comparación de organismos por volumen, actas por vehículo de flota y porcentaje de riesgo;
 - ranking de vehículos;
 - serie mensual según fecha de infracción.
+- carrusel final de hallazgos breves, calculados desde los mismos agregados del informe.
 
 La sección de organismos vincula cada repartición con la autoridad superior registrada en el padrón de funcionarios de 2025. Esa referencia sirve para exploración y debe verificarse antes de publicar, porque el corte de autoridades no coincide con el corte actual de multas.
 

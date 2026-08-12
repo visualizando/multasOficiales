@@ -13732,5 +13732,79 @@
       "acts": 49648,
       "share": 100.0
     }
+  ],
+  "findings": [
+    {
+      "title": "Alcance sobre la flota",
+      "number": 66,
+      "unit": "%",
+      "data": "1.075 de 1.627 vehículos",
+      "finding": "Dos de cada tres vehículos oficiales tienen al menos un acta vigente en CABA.",
+      "tone": "blue"
+    },
+    {
+      "title": "Actas por velocidad",
+      "number": 15710,
+      "unit": "",
+      "data": "31,6% del total vigente",
+      "finding": "La velocidad es el segundo grupo de infracciones más frecuente de la flota.",
+      "tone": "red"
+    },
+    {
+      "title": "Peajes y barreras",
+      "number": 18775,
+      "unit": "",
+      "data": "37,8% del total vigente",
+      "finding": "Es la categoría individual más numerosa del corte actual.",
+      "tone": "blue"
+    },
+    {
+      "title": "Aparecieron entre cortes",
+      "number": 6640,
+      "unit": "",
+      "data": "13,4% de las actas actuales",
+      "finding": "Son infracciones que no estaban visibles en el primer relevamiento.",
+      "tone": "green"
+    },
+    {
+      "title": "Ya no aparecen",
+      "number": 4975,
+      "unit": "",
+      "data": "presentes en el corte anterior",
+      "finding": "La base no permite saber si fueron pagadas, anuladas o retiradas por otra causa.",
+      "tone": "amber"
+    },
+    {
+      "title": "Vehículo con más actas",
+      "number": 492,
+      "unit": " actas",
+      "data": "AF871UU · TOYOTA HILUX 2023",
+      "finding": "Pertenece a Ministerio de Justicia.",
+      "tone": "red"
+    },
+    {
+      "title": "Mayor tasa por organismo",
+      "number": 81.18,
+      "unit": " por móvil",
+      "data": "893 actas para 11 vehículos",
+      "finding": "Ministerio de Desarrollo Económico encabeza la tasa, aunque tiene una flota pequeña.",
+      "tone": "red"
+    },
+    {
+      "title": "Concentración en diez móviles",
+      "number": 8.6,
+      "unit": "%",
+      "data": "4.267 actas vigentes",
+      "finding": "Una fracción pequeña de la flota concentra casi una de cada once actas.",
+      "tone": "blue"
+    },
+    {
+      "title": "Vehículos muy antiguos",
+      "number": 32,
+      "unit": "",
+      "data": "modelos 2003 o anteriores",
+      "finding": "Son unidades excepcionalmente antiguas frente al conjunto de la flota.",
+      "tone": "amber"
+    }
   ]
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import data from "./data/dashboard-data.json";
 
 const nf = new Intl.NumberFormat("es-AR");
@@ -95,6 +95,7 @@ function RiskScatter({ vehicles }: { vehicles: Vehicle[] }) {
 export default function Home() {
   const [ministry, setMinistry] = useState("Todos");
   const [groupMode, setGroupMode] = useState<"primary" | "detected">("primary");
+  const findingsRef = useRef<HTMLDivElement>(null);
   const ministries = data.ministries.map((item) => item.ministry);
   const vehicles = useMemo(() => ministry === "Todos" ? data.vehicles : data.vehicles.filter((item) => item.ministry === ministry), [ministry]);
   const groupItems = groupMode === "primary" ? data.primaryGroups : data.detectedGroups.map((item) => ({ name: item.name, acts: item.acts, vehicles: 0 }));
@@ -106,6 +107,7 @@ export default function Home() {
   const topGroup = data.primaryGroups[0];
   const evolutionCaba = Object.fromEntries(data.evolution.filter(item => item.universe === "caba_principal").map(item => [item.status,item.acts]));
   const unusuallyOldModelYear = 2026 - data.fleetAgeOverall.whiskerMax - 1;
+  const moveFindings = (direction: -1 | 1) => findingsRef.current?.scrollBy({ left: direction * 330, behavior: "smooth" });
 
   return <main>
     <header className="hero"><nav><span className="brand-mark">MO</span><span>Multas oficiales / informe de trabajo</span><span className="status"><i /> corte actual</span></nav>
@@ -144,6 +146,19 @@ export default function Home() {
     </section>
 
     <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">06</span><h2>Cuándo ocurrieron las actas que siguen vigentes</h2></div><span className="legend">2020—2026</span></div><p className="panel-note">Es fecha de infracción, no fecha de consulta. Los meses recientes pueden estar incompletos.</p><MonthlyChart/></section>
+
+    <section className="findings-section" aria-labelledby="findings-title">
+      <div className="findings-heading"><div><span>Cierre rápido</span><h2 id="findings-title">Hallazgos para llevar</h2><p>Números cortos para abrir preguntas y orientar la investigación.</p></div><div className="findings-controls"><button type="button" onClick={() => moveFindings(-1)} aria-label="Ver hallazgos anteriores">←</button><button type="button" onClick={() => moveFindings(1)} aria-label="Ver hallazgos siguientes">→</button></div></div>
+      <div className="findings-carousel" ref={findingsRef} tabIndex={0} aria-label="Carrusel de hallazgos">
+        {data.findings.map((finding, index) => <article className={`finding-card ${finding.tone}`} key={finding.title}>
+          <span className="finding-index">{String(index + 1).padStart(2, "0")}</span>
+          <h3>{finding.title}</h3>
+          <div className="finding-number">{Number.isInteger(finding.number) ? nf.format(finding.number) : one.format(finding.number)}<small>{finding.unit}</small></div>
+          <p className="finding-data">{finding.data}</p>
+          <p className="finding-text"><b>Hallazgo.</b> {finding.finding}</p>
+        </article>)}
+      </div>
+    </section>
 
     <footer><div><b>Multas oficiales</b><p>Informe preliminar para decidir enfoques, métricas y visualizaciones finales.</p></div><div><b>Criterio</b><p>La unidad principal es el acta. Las imputaciones múltiples se analizan aparte y los montos no se duplican.</p></div><div><b>Filtro activo</b><p>{ministry === "Todos" ? "Toda la flota oficial" : fullMinistry(ministry)} · {nf.format(newVisible)} actas nuevas.</p></div></footer>
   </main>;

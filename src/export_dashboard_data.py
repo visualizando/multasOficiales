@@ -81,6 +81,12 @@ def scalar(connection: sqlite3.Connection, sql: str, params: tuple = ()):
     return connection.execute(sql, params).fetchone()[0]
 
 
+def es_number(value: int | float) -> str:
+    if isinstance(value, float) and not value.is_integer():
+        return f"{value:,.1f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"{int(value):,}".replace(",", ".")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", type=Path, default=Path("data/processed/multas_oficiales.sqlite"))
@@ -225,6 +231,85 @@ def main() -> None:
                 "share": round(100 * cumulative / total_acts, 1),
             })
 
+    group_lookup = {item["name"]: item for item in primary_groups}
+    top_rate_ministry = max(ministries, key=lambda item: item["actsPerFleetVehicle"])
+    top_vehicle = vehicles[0]
+    top_ten_acts = sum(item["acts"] for item in vehicles[:10])
+    findings = [
+        {
+            "title": "Alcance sobre la flota",
+            "number": round(100 * kpis["currentCabaVehicles"] / kpis["fleetVehicles"]),
+            "unit": "%",
+            "data": f'{es_number(kpis["currentCabaVehicles"])} de {es_number(kpis["fleetVehicles"])} vehículos',
+            "finding": "Dos de cada tres vehículos oficiales tienen al menos un acta vigente en CABA.",
+            "tone": "blue",
+        },
+        {
+            "title": "Actas por velocidad",
+            "number": group_lookup["Velocidad"]["acts"],
+            "unit": "",
+            "data": f'{es_number(round(100 * group_lookup["Velocidad"]["acts"] / kpis["currentCabaActs"], 1))}% del total vigente',
+            "finding": "La velocidad es el segundo grupo de infracciones más frecuente de la flota.",
+            "tone": "red",
+        },
+        {
+            "title": "Peajes y barreras",
+            "number": group_lookup["Peajes y barreras de autopista"]["acts"],
+            "unit": "",
+            "data": f'{es_number(round(100 * group_lookup["Peajes y barreras de autopista"]["acts"] / kpis["currentCabaActs"], 1))}% del total vigente',
+            "finding": "Es la categoría individual más numerosa del corte actual.",
+            "tone": "blue",
+        },
+        {
+            "title": "Aparecieron entre cortes",
+            "number": kpis["newCabaActs"],
+            "unit": "",
+            "data": f'{es_number(round(100 * kpis["newCabaActs"] / kpis["currentCabaActs"], 1))}% de las actas actuales',
+            "finding": "Son infracciones que no estaban visibles en el primer relevamiento.",
+            "tone": "green",
+        },
+        {
+            "title": "Ya no aparecen",
+            "number": kpis["noLongerVisibleCabaActs"],
+            "unit": "",
+            "data": "presentes en el corte anterior",
+            "finding": "La base no permite saber si fueron pagadas, anuladas o retiradas por otra causa.",
+            "tone": "amber",
+        },
+        {
+            "title": "Vehículo con más actas",
+            "number": top_vehicle["acts"],
+            "unit": " actas",
+            "data": f'{top_vehicle["plate"]} · {top_vehicle["make"]} {top_vehicle["model"]} {top_vehicle["year"]}',
+            "finding": f'Pertenece a {full_ministry_name(top_vehicle["ministry"])}.',
+            "tone": "red",
+        },
+        {
+            "title": "Mayor tasa por organismo",
+            "number": top_rate_ministry["actsPerFleetVehicle"],
+            "unit": " por móvil",
+            "data": f'{es_number(top_rate_ministry["acts"])} actas para {top_rate_ministry["fleetVehicles"]} vehículos',
+            "finding": f'{top_rate_ministry["fullName"]} encabeza la tasa, aunque tiene una flota pequeña.',
+            "tone": "red",
+        },
+        {
+            "title": "Concentración en diez móviles",
+            "number": round(100 * top_ten_acts / kpis["currentCabaActs"], 1),
+            "unit": "%",
+            "data": f'{es_number(top_ten_acts)} actas vigentes',
+            "finding": "Una fracción pequeña de la flota concentra casi una de cada once actas.",
+            "tone": "blue",
+        },
+        {
+            "title": "Vehículos muy antiguos",
+            "number": len(fleet_age_overall["outliers"]),
+            "unit": "",
+            "data": "modelos 2003 o anteriores",
+            "finding": "Son unidades excepcionalmente antiguas frente al conjunto de la flota.",
+            "tone": "amber",
+        },
+    ]
+
     payload = {
         "meta": {
             "title": "Multas de vehículos oficiales — explorador",
@@ -245,6 +330,7 @@ def main() -> None:
         "monthly": monthly,
         "vehicles": vehicles,
         "concentration": concentration,
+        "findings": findings,
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

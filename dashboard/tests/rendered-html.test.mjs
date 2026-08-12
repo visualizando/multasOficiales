@@ -39,4 +39,6 @@ test("el export agregado conserva las invariantes principales", async () => {
   assert.ok(payload.fleetAgeOverall.mean > 0);
   assert.ok(payload.fleetAgeByMinistry.every((item) => item.q1 <= item.median && item.median <= item.q3));
   assert.ok(payload.fleetAgeByMinistry.flatMap((item) => item.outliers).every((item) => item.plate && item.make && item.model));
+  assert.ok(payload.findings.length >= 8);
+  assert.ok(payload.findings.every((item) => item.title && item.number !== null && item.data && item.finding));
 });
