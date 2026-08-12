@@ -13,7 +13,9 @@
     ],
     "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
     "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
-    "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota."
+    "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
+    "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
+    "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo."
   },
   "kpis": {
     "fleetVehicles": 1627,
@@ -1772,6 +1774,295 @@
       "month": "2026-07",
       "acts": 396,
       "vehicles": 201
+    }
+  ],
+  "weekdays": [
+    {
+      "name": "Lunes",
+      "shortName": "Lun",
+      "sortOrder": 1,
+      "acts": 8443,
+      "vehicles": 830
+    },
+    {
+      "name": "Martes",
+      "shortName": "Mar",
+      "sortOrder": 2,
+      "acts": 8973,
+      "vehicles": 866
+    },
+    {
+      "name": "Miércoles",
+      "shortName": "Mié",
+      "sortOrder": 3,
+      "acts": 8879,
+      "vehicles": 855
+    },
+    {
+      "name": "Jueves",
+      "shortName": "Jue",
+      "sortOrder": 4,
+      "acts": 8915,
+      "vehicles": 866
+    },
+    {
+      "name": "Viernes",
+      "shortName": "Vie",
+      "sortOrder": 5,
+      "acts": 8305,
+      "vehicles": 848
+    },
+    {
+      "name": "Sábado",
+      "shortName": "Sáb",
+      "sortOrder": 6,
+      "acts": 3315,
+      "vehicles": 620
+    },
+    {
+      "name": "Domingo",
+      "shortName": "Dom",
+      "sortOrder": 7,
+      "acts": 2818,
+      "vehicles": 565
+    }
+  ],
+  "weekendByMinistry": [
+    {
+      "ministry": "MIGC - Ministerio de Infraestructura",
+      "acts": 1971,
+      "weekendActs": 354,
+      "weekendVehicles": 72,
+      "weekendShare": 18.0,
+      "fullName": "Ministerio de Infraestructura"
+    },
+    {
+      "ministry": "MDECGC - Ministerio de Desarrollo Económico",
+      "acts": 893,
+      "weekendActs": 158,
+      "weekendVehicles": 9,
+      "weekendShare": 17.7,
+      "fullName": "Ministerio de Desarrollo Económico"
+    },
+    {
+      "ministry": "MCGC - Ministerio de Cultura",
+      "acts": 1291,
+      "weekendActs": 206,
+      "weekendVehicles": 24,
+      "weekendShare": 16.0,
+      "fullName": "Ministerio de Cultura"
+    },
+    {
+      "ministry": "MJGC - Ministerio de Justicia",
+      "acts": 4358,
+      "weekendActs": 652,
+      "weekendVehicles": 62,
+      "weekendShare": 15.0,
+      "fullName": "Ministerio de Justicia"
+    },
+    {
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 9827,
+      "weekendActs": 1426,
+      "weekendVehicles": 157,
+      "weekendShare": 14.5,
+      "fullName": "Ministerio de Espacio Público e Higiene Urbana"
+    },
+    {
+      "ministry": "AJG - Jefatura de Gobierno",
+      "acts": 11430,
+      "weekendActs": 1448,
+      "weekendVehicles": 168,
+      "weekendShare": 12.7,
+      "fullName": "Jefatura de Gobierno"
+    },
+    {
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "acts": 6730,
+      "weekendActs": 848,
+      "weekendVehicles": 74,
+      "weekendShare": 12.6,
+      "fullName": "Ministerio de Desarrollo Humano y Hábitat"
+    },
+    {
+      "ministry": "AVJG - Vicejefatura de Gobierno",
+      "acts": 1767,
+      "weekendActs": 182,
+      "weekendVehicles": 34,
+      "weekendShare": 10.3,
+      "fullName": "Vicejefatura de Gobierno"
+    },
+    {
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "acts": 2342,
+      "weekendActs": 236,
+      "weekendVehicles": 30,
+      "weekendShare": 10.1,
+      "fullName": "Ministerio de Hacienda y Finanzas"
+    },
+    {
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "acts": 2013,
+      "weekendActs": 199,
+      "weekendVehicles": 21,
+      "weekendShare": 9.9,
+      "fullName": "Jefatura de Gabinete de Ministros"
+    },
+    {
+      "ministry": "MSGC - Ministerio de Salud",
+      "acts": 3709,
+      "weekendActs": 291,
+      "weekendVehicles": 59,
+      "weekendShare": 7.8,
+      "fullName": "Ministerio de Salud"
+    },
+    {
+      "ministry": "MEDGC - Ministerio de Educación",
+      "acts": 3317,
+      "weekendActs": 133,
+      "weekendVehicles": 15,
+      "weekendShare": 4.0,
+      "fullName": "Ministerio de Educación"
+    }
+  ],
+  "temporalSummary": {
+    "weekendActs": 6133,
+    "weekendShare": 12.4,
+    "weekendVehicles": 725,
+    "hourIsReliable": false,
+    "reportedTimes": [
+      {
+        "time": "12:00",
+        "acts": 49648
+      }
+    ]
+  },
+  "repeatedDaySummary": {
+    "vehicleDays": 4598,
+    "vehicles": 563,
+    "acts": 10277,
+    "maxActs": 10
+  },
+  "repeatedVehicleDays": [
+    {
+      "plate": "AC521GY",
+      "day": "2025-04-03",
+      "acts": 10,
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AF043NH",
+      "day": "2025-07-11",
+      "acts": 7,
+      "make": "TOYOTA",
+      "model": "COROLLA",
+      "year": 2021,
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "ministryFullName": "Jefatura de Gabinete de Ministros"
+    },
+    {
+      "plate": "AC521GY",
+      "day": "2025-02-12",
+      "acts": 7,
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AF043NH",
+      "day": "2025-10-02",
+      "acts": 6,
+      "make": "TOYOTA",
+      "model": "COROLLA",
+      "year": 2021,
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "ministryFullName": "Jefatura de Gabinete de Ministros"
+    },
+    {
+      "plate": "AC521GY",
+      "day": "2025-07-02",
+      "acts": 6,
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AC521GY",
+      "day": "2025-01-17",
+      "acts": 6,
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AC284JF",
+      "day": "2024-11-02",
+      "acts": 6,
+      "make": "VOLKSWAGEN",
+      "model": "VENTO",
+      "year": 2018,
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "ministryFullName": "Ministerio de Hacienda y Finanzas"
+    },
+    {
+      "plate": "AC521GZ",
+      "day": "2024-08-18",
+      "acts": 6,
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AE942OZ",
+      "day": "2024-05-25",
+      "acts": 6,
+      "make": "NISSAN",
+      "model": "SENTRA",
+      "year": 2021,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AF362QK",
+      "day": "2024-05-25",
+      "acts": 6,
+      "make": "TOYOTA",
+      "model": "COROLLA",
+      "year": 2022,
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana"
+    },
+    {
+      "plate": "AB876TF",
+      "day": "2024-01-02",
+      "acts": 6,
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2017,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
+    },
+    {
+      "plate": "AE942OZ",
+      "day": "2023-08-13",
+      "acts": 6,
+      "make": "NISSAN",
+      "model": "SENTRA",
+      "year": 2021,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno"
     }
   ],
   "vehicles": [
@@ -13805,6 +14096,22 @@
       "data": "modelos 2003 o anteriores",
       "finding": "Son unidades excepcionalmente antiguas frente al conjunto de la flota.",
       "tone": "amber"
+    },
+    {
+      "title": "Actas de fin de semana",
+      "number": 6133,
+      "unit": "",
+      "data": "12,4% de las actas vigentes",
+      "finding": "725 vehículos registran al menos un acta en sábado o domingo.",
+      "tone": "amber"
+    },
+    {
+      "title": "Varias actas en un día",
+      "number": 563,
+      "unit": " vehículos",
+      "data": "4.598 combinaciones de vehículo y fecha",
+      "finding": "El máximo observado es de 10 actas para un mismo vehículo en una fecha.",
+      "tone": "red"
     }
   ]
 }

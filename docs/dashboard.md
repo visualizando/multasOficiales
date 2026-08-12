@@ -32,6 +32,8 @@ El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados
 - comparación de organismos por volumen, actas por vehículo de flota y porcentaje de riesgo;
 - ranking de vehículos;
 - serie mensual según fecha de infracción.
+- distribución por día de la semana y peso de sábados y domingos por organismo;
+- ranking de vehículos con varias actas en una misma fecha;
 - carrusel final de hallazgos breves, calculados desde los mismos agregados del informe.
 
 La sección de organismos vincula cada repartición con la autoridad superior registrada en el padrón de funcionarios de 2025. Esa referencia sirve para exploración y debe verificarse antes de publicar, porque el corte de autoridades no coincide con el corte actual de multas.
@@ -50,3 +52,6 @@ La definición está centralizada en `RISK_GROUPS` dentro del exportador. Antes 
 - Fuera de CABA se muestra como universo exploratorio separado.
 - Los montos pertenecen al acta y nunca deben sumarse desde la tabla de imputaciones múltiples.
 - La serie temporal refleja la fecha de infracción de las actas aún vigentes, no el flujo mensual completo de nuevas infracciones.
+- La hora no es analizable: todas las actas fueron entregadas con `12:00`, valor tratado como relleno. No se clasifican horarios laborales, nocturnos ni fuera de hora.
+- Una infracción de fin de semana no demuestra por sí sola un uso indebido del vehículo oficial.
+- Varias actas para un vehículo en una fecha no implican necesariamente un único evento; sin hora real ni recorrido pueden corresponder a episodios distintos.

@@ -197,6 +197,82 @@ def main() -> None:
         GROUP BY 1 ORDER BY 1
     """)
 
+    weekdays = rows(connection, """
+        WITH weekday_names(dayNumber, name, shortName, sortOrder) AS (
+          VALUES ('1','Lunes','Lun',1), ('2','Martes','Mar',2),
+                 ('3','Miércoles','Mié',3), ('4','Jueves','Jue',4),
+                 ('5','Viernes','Vie',5), ('6','Sábado','Sáb',6),
+                 ('0','Domingo','Dom',7)
+        )
+        SELECT w.name, w.shortName, w.sortOrder,
+               COUNT(m.clave_acta) AS acts,
+               COUNT(DISTINCT m.patente) AS vehicles
+        FROM weekday_names w
+        LEFT JOIN v_multas_caba_actual m
+          ON strftime('%w', m.fecha_infraccion) = w.dayNumber
+        GROUP BY w.dayNumber, w.name, w.shortName, w.sortOrder
+        ORDER BY w.sortOrder
+    """)
+
+    weekend_by_ministry = rows(connection, """
+        SELECT ministerio AS ministry,
+               COUNT(*) AS acts,
+               SUM(CASE WHEN strftime('%w', fecha_infraccion) IN ('0','6') THEN 1 ELSE 0 END) AS weekendActs,
+               COUNT(DISTINCT CASE WHEN strftime('%w', fecha_infraccion) IN ('0','6') THEN patente END) AS weekendVehicles,
+               ROUND(100.0 * SUM(CASE WHEN strftime('%w', fecha_infraccion) IN ('0','6') THEN 1 ELSE 0 END) / COUNT(*), 1) AS weekendShare
+        FROM v_multas_caba_actual
+        GROUP BY ministerio
+        ORDER BY weekendShare DESC, weekendActs DESC
+    """)
+    for item in weekend_by_ministry:
+        item["fullName"] = full_ministry_name(item["ministry"])
+
+    repeated_vehicle_days = rows(connection, """
+        WITH repeated AS (
+          SELECT patente AS plate, date(fecha_infraccion) AS day,
+                 COUNT(*) AS acts, MIN(marca) AS make, MIN(modelo) AS model,
+                 MIN(anio) AS year, MIN(ministerio) AS ministry
+          FROM v_multas_caba_actual
+          GROUP BY patente, date(fecha_infraccion)
+          HAVING COUNT(*) > 1
+        )
+        SELECT plate, day, acts, make, model, year, ministry
+        FROM repeated
+        ORDER BY acts DESC, day DESC, plate
+        LIMIT 12
+    """)
+    for item in repeated_vehicle_days:
+        item["ministryFullName"] = full_ministry_name(item["ministry"])
+
+    repeated_day_summary = rows(connection, """
+        WITH repeated AS (
+          SELECT patente, date(fecha_infraccion) AS day, COUNT(*) AS acts
+          FROM v_multas_caba_actual
+          GROUP BY patente, date(fecha_infraccion)
+          HAVING COUNT(*) > 1
+        )
+        SELECT COUNT(*) AS vehicleDays, COUNT(DISTINCT patente) AS vehicles,
+               SUM(acts) AS acts, MAX(acts) AS maxActs
+        FROM repeated
+    """)[0]
+
+    time_values = rows(connection, """
+        SELECT substr(fecha_infraccion,12,5) AS time, COUNT(*) AS acts
+        FROM v_multas_caba_actual
+        GROUP BY 1 ORDER BY acts DESC
+    """)
+    weekend_acts = sum(item["acts"] for item in weekdays if item["sortOrder"] >= 6)
+    temporal_summary = {
+        "weekendActs": weekend_acts,
+        "weekendShare": round(100 * weekend_acts / kpis["currentCabaActs"], 1),
+        "weekendVehicles": scalar(connection, """
+            SELECT COUNT(DISTINCT patente) FROM v_multas_caba_actual
+            WHERE strftime('%w', fecha_infraccion) IN ('0','6')
+        """),
+        "hourIsReliable": len(time_values) > 1,
+        "reportedTimes": time_values,
+    }
+
     vehicles = rows(connection, f"""
         WITH risk AS (
           SELECT clave_acta, 1 AS isRisk
@@ -308,6 +384,22 @@ def main() -> None:
             "finding": "Son unidades excepcionalmente antiguas frente al conjunto de la flota.",
             "tone": "amber",
         },
+        {
+            "title": "Actas de fin de semana",
+            "number": temporal_summary["weekendActs"],
+            "unit": "",
+            "data": f'{es_number(temporal_summary["weekendShare"])}% de las actas vigentes',
+            "finding": f'{es_number(temporal_summary["weekendVehicles"])} vehículos registran al menos un acta en sábado o domingo.',
+            "tone": "amber",
+        },
+        {
+            "title": "Varias actas en un día",
+            "number": repeated_day_summary["vehicles"],
+            "unit": " vehículos",
+            "data": f'{es_number(repeated_day_summary["vehicleDays"])} combinaciones de vehículo y fecha',
+            "finding": f'El máximo observado es de {repeated_day_summary["maxActs"]} actas para un mismo vehículo en una fecha.',
+            "tone": "red",
+        },
     ]
 
     payload = {
@@ -318,6 +410,8 @@ def main() -> None:
             "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
             "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
             "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
+            "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
+            "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo.",
         },
         "kpis": kpis,
         "fleetByMinistry": fleet_by_ministry,
@@ -328,6 +422,11 @@ def main() -> None:
         "ministries": ministries,
         "evolution": evolution,
         "monthly": monthly,
+        "weekdays": weekdays,
+        "weekendByMinistry": weekend_by_ministry,
+        "temporalSummary": temporal_summary,
+        "repeatedDaySummary": repeated_day_summary,
+        "repeatedVehicleDays": repeated_vehicle_days,
         "vehicles": vehicles,
         "concentration": concentration,
         "findings": findings,

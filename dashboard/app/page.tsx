@@ -76,6 +76,30 @@ function MonthlyChart() {
   </svg></div>;
 }
 
+function WeekdayChart() {
+  const max = Math.max(...data.weekdays.map((item) => item.acts));
+  return <div className="weekday-chart" role="img" aria-label="Actas vigentes por día de la semana">
+    {data.weekdays.map((item) => <div className={`weekday-column ${item.sortOrder >= 6 ? "weekend" : ""}`} key={item.name}>
+      <b>{nf.format(item.acts)}</b>
+      <div className="weekday-track"><span style={{ height: `${100 * item.acts / max}%` }} /></div>
+      <strong>{item.shortName}</strong><small>{nf.format(item.vehicles)} vehículos</small>
+    </div>)}
+  </div>;
+}
+
+function WeekendMinistryChart() {
+  const max = Math.max(...data.weekendByMinistry.map((item) => item.weekendShare));
+  return <div className="weekend-bars">{data.weekendByMinistry.map((item) => <div className="weekend-row" key={item.ministry}>
+    <div><span>{item.fullName}</span><b>{one.format(item.weekendShare)}%</b></div>
+    <div className="weekend-track"><span style={{ width: `${100 * item.weekendShare / max}%` }} /></div>
+    <small>{nf.format(item.weekendActs)} actas · {nf.format(item.weekendVehicles)} vehículos</small>
+  </div>)}</div>;
+}
+
+function formatDay(value: string) {
+  return new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${value}T12:00:00`));
+}
+
 function RiskScatter({ vehicles }: { vehicles: Vehicle[] }) {
   const width = 900, height = 410, padX = 58, padY = 34;
   const maxActs = Math.max(...vehicles.map((vehicle) => vehicle.acts), 1);
@@ -146,6 +170,16 @@ export default function Home() {
     </section>
 
     <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">06</span><h2>Cuándo ocurrieron las actas que siguen vigentes</h2></div><span className="legend">2020—2026</span></div><p className="panel-note">Es fecha de infracción, no fecha de consulta. Los meses recientes pueden estar incompletos.</p><MonthlyChart/></section>
+
+    <section className="dashboard-section chapter-heading temporal-heading"><span>Patrones temporales</span><h2>Qué días concentran más actas</h2><p className="chapter-note">La fecha permite comparar días hábiles y fines de semana. La hora real, en cambio, no está disponible en la fuente.</p></section>
+
+    <section className="dashboard-section panel wide temporal-panel"><div className="panel-heading"><div><span className="section-number">07</span><h2>Actas por día de la semana</h2></div><span className="legend"><i className="weekend-key"/> sábado y domingo</span></div><p className="panel-note">Conteo de las actas que siguen vigentes, según su fecha de infracción.</p><WeekdayChart/><div className="temporal-callout"><strong>{nf.format(data.temporalSummary.weekendActs)}</strong><span>actas de fin de semana</span><b>{one.format(data.temporalSummary.weekendShare)}% del total · {nf.format(data.temporalSummary.weekendVehicles)} vehículos</b></div><div className="method-note">{data.meta.dayCaveat}</div></section>
+
+    <section className="dashboard-section panel wide temporal-panel"><div className="panel-heading"><div><span className="section-number">08</span><h2>Qué organismos tienen más peso de fin de semana</h2></div></div><p className="panel-note">El porcentaje compara las actas de sábado y domingo con todas las actas de cada organismo. También se informa el volumen para no sobredimensionar organismos pequeños.</p><WeekendMinistryChart/></section>
+
+    <section className="dashboard-section panel wide repeated-days"><div className="panel-heading"><div><span className="section-number">09</span><h2>Vehículos con varias actas en una misma fecha</h2></div></div><p className="panel-note"><b>{nf.format(data.repeatedDaySummary.vehicles)} vehículos</b> acumulan más de un acta en al menos un día. Son {nf.format(data.repeatedDaySummary.vehicleDays)} combinaciones de vehículo y fecha, con {nf.format(data.repeatedDaySummary.acts)} actas en total.</p><div className="repeated-days-list">{data.repeatedVehicleDays.map((item, index) => <article key={`${item.plate}-${item.day}`} title={`${item.plate} · ${item.make} ${item.model} (${item.year ?? "año sin informar"}) · ${item.ministryFullName}`}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{item.plate}</b><small>{item.make} {item.model} · {item.year ?? "año s/d"}</small><small>{item.ministryFullName}</small></div><time dateTime={item.day}>{formatDay(item.day)}</time><strong>{item.acts}<small> actas</small></strong></article>)}</div><div className="method-note"><b>Lectura prudente.</b> Son actas distintas asignadas al mismo vehículo y fecha. Sin hora real ni recorrido no puede saberse si corresponden a un único episodio, a varios desplazamientos o a infracciones automatizadas sucesivas.</div></section>
+
+    <section className="dashboard-section time-warning"><span>Dato ausente</span><strong>No es posible analizar horarios</strong><p>{data.meta.timeCaveat}</p></section>
 
     <section className="findings-section" aria-labelledby="findings-title">
       <div className="findings-heading"><div><span>Cierre rápido</span><h2 id="findings-title">Hallazgos para llevar</h2><p>Números cortos para abrir preguntas y orientar la investigación.</p></div><div className="findings-controls"><button type="button" onClick={() => moveFindings(-1)} aria-label="Ver hallazgos anteriores">←</button><button type="button" onClick={() => moveFindings(1)} aria-label="Ver hallazgos siguientes">→</button></div></div>

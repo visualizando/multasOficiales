@@ -20,6 +20,8 @@ test("renderiza el explorador de multas", async () => {
   assert.match(html, /¿Qué cuentan las multas de los vehículos oficiales\?/i);
   assert.match(html, /49\.648/);
   assert.match(html, /Mapa de riesgo por vehículo/i);
+  assert.match(html, /Qué días concentran más actas/i);
+  assert.match(html, /No es posible analizar horarios/i);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/i);
 });
 
@@ -41,4 +43,12 @@ test("el export agregado conserva las invariantes principales", async () => {
   assert.ok(payload.fleetAgeByMinistry.flatMap((item) => item.outliers).every((item) => item.plate && item.make && item.model));
   assert.ok(payload.findings.length >= 8);
   assert.ok(payload.findings.every((item) => item.title && item.number !== null && item.data && item.finding));
+  assert.equal(payload.weekdays.length, 7);
+  assert.equal(payload.weekdays.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentCabaActs);
+  assert.equal(payload.temporalSummary.weekendActs, payload.weekdays.filter((item) => item.sortOrder >= 6).reduce((sum, item) => sum + item.acts, 0));
+  assert.equal(payload.temporalSummary.hourIsReliable, false);
+  assert.equal(payload.temporalSummary.reportedTimes.length, 1);
+  assert.ok(payload.weekendByMinistry.every((item) => item.weekendShare >= 0 && item.weekendShare <= 100));
+  assert.ok(payload.repeatedDaySummary.vehicles > 0);
+  assert.ok(payload.repeatedVehicleDays.every((item) => item.acts > 1 && item.plate && item.ministryFullName));
 });
