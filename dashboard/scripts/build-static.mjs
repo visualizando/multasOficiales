@@ -65,22 +65,9 @@ if (!html.includes("Multas oficiales") || !html.includes("<script")) {
 }
 
 await writeFile(path.join(outputDir, "index.html"), html, "utf8");
-await writeFile(
-  path.join(outputDir, ".htaccess"),
-  [
-    "Options -Indexes",
-    "DirectoryIndex index.html",
-    "<IfModule mod_headers.c>",
-    "  <Files \"index.html\">",
-    "    Header set Cache-Control \"no-cache, no-store, must-revalidate\"",
-    "  </Files>",
-    "</IfModule>",
-    "",
-  ].join("\n"),
-  "utf8",
-);
+await writeFile(path.join(outputDir, ".nojekyll"), "", "utf8");
 
 const outputHtml = await readFile(path.join(outputDir, "index.html"), "utf8");
-console.log(`Sitio estático generado en ${outputDir}`);
+console.log(`Sitio para GitHub Pages generado en ${outputDir}`);
 console.log(`Ruta pública: ${publicBase}`);
 console.log(`index.html: ${outputHtml.length.toLocaleString("es-AR")} caracteres`);
