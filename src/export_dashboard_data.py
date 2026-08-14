@@ -176,6 +176,47 @@ def main() -> None:
         GROUP BY grupo_detectado ORDER BY imputations DESC
     """)
 
+    amount_summary = rows(connection, """
+        SELECT COUNT(*) AS acts,
+               COUNT(monto) AS actsWithAmount,
+               SUM(CASE WHEN monto IS NULL THEN 1 ELSE 0 END) AS actsWithoutAmount,
+               ROUND(COALESCE(SUM(monto), 0), 2) AS amount,
+               ROUND(AVG(monto), 2) AS averageAmount
+        FROM v_multas_caba_actual
+    """)[0]
+    amount_summary["coverageShare"] = round(
+        100 * amount_summary["actsWithAmount"] / amount_summary["acts"], 1
+    )
+
+    amount_by_ministry = rows(connection, """
+        SELECT ministerio AS ministry, COUNT(*) AS acts,
+               COUNT(monto) AS actsWithAmount,
+               SUM(CASE WHEN monto IS NULL THEN 1 ELSE 0 END) AS actsWithoutAmount,
+               ROUND(COALESCE(SUM(monto), 0), 2) AS amount,
+               ROUND(AVG(monto), 2) AS averageAmount
+        FROM v_multas_caba_actual
+        GROUP BY ministerio
+        ORDER BY amount DESC, acts DESC
+    """)
+    for item in amount_by_ministry:
+        item["fullName"] = full_ministry_name(item["ministry"])
+        item["coverageShare"] = round(100 * item["actsWithAmount"] / item["acts"], 1)
+        item["amountShare"] = round(100 * item["amount"] / amount_summary["amount"], 1)
+
+    amount_by_group = rows(connection, """
+        SELECT grupo_infraccion AS name, COUNT(*) AS acts,
+               COUNT(monto) AS actsWithAmount,
+               SUM(CASE WHEN monto IS NULL THEN 1 ELSE 0 END) AS actsWithoutAmount,
+               ROUND(COALESCE(SUM(monto), 0), 2) AS amount,
+               ROUND(AVG(monto), 2) AS averageAmount
+        FROM v_multas_caba_actual
+        GROUP BY grupo_infraccion
+        ORDER BY amount DESC, acts DESC
+    """)
+    for item in amount_by_group:
+        item["coverageShare"] = round(100 * item["actsWithAmount"] / item["acts"], 1)
+        item["amountShare"] = round(100 * item["amount"] / amount_summary["amount"], 1)
+
     speed_tier_definitions = [
         ("zeroToTenPercent", "De 0% a 10% sobre el límite", False),
         ("tenToThirtyPercent", "De 10% a 30% sobre el límite", False),
@@ -676,6 +717,7 @@ def main() -> None:
             "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo.",
             "outsideCaveat": "Universo exploratorio separado: la cobertura de actas fuera de CABA no es suficientemente estable para compararla entre cortes ni permite reconstruir recorridos o motivos de uso.",
             "distanceCaveat": "Distancias en línea recta entre el centroide oficial de CABA y el centroide de cada municipio, según la API Georef Argentina. La etiqueta 'Provincia de Buenos Aires' es demasiado amplia para estimarla.",
+            "amountCaveat": "Suma nominal de los montos informados para las actas vigentes del corte actual en CABA. No incluye actas sin monto y no incorpora actualizaciones, intereses ni gastos; por eso no equivale necesariamente a una deuda exigible o actualizada.",
             "georefSource": "https://www.argentina.gob.ar/node/382958",
         },
         "kpis": kpis,
@@ -684,6 +726,9 @@ def main() -> None:
         "fleetAgeByMinistry": fleet_age_by_ministry,
         "primaryGroups": primary_groups,
         "detectedGroups": detected_groups,
+        "amountSummary": amount_summary,
+        "amountByMinistry": amount_by_ministry,
+        "amountByGroup": amount_by_group,
         "speedSummary": speed_summary,
         "speedTiers": speed_tiers,
         "over140Vehicles": over_140_vehicles,

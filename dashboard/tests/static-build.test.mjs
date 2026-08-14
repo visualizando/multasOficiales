@@ -14,6 +14,7 @@ test("genera una portada completa para GitHub Pages", async () => {
   assert.match(html, /Mapa de riesgo por vehículo/i);
   assert.doesNotMatch(html, /dist\/server|wrangler\.json/i);
   assert.match(html, /Los autos con más multas/i);
+  assert.match(html, /La dimensión económica de las multas/i);
   assert.match(html, /Secciones del informe/i);
 });
 

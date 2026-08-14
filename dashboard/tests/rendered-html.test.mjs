@@ -20,6 +20,8 @@ test("renderiza el explorador de multas", async () => {
   assert.match(html, /¿Qué cuentan las multas de los vehículos oficiales\?/i);
   assert.match(html, /49\.648/);
   assert.match(html, /Mapa de riesgo por vehículo/i);
+  assert.match(html, /La dimensión económica de las multas/i);
+  assert.match(html, /Más multas, más monto/i);
   assert.match(html, /Los vehículos con actas por más de 140 km\/h/i);
   assert.match(html, /Vehículos oficiales que cruzaron con luz roja/i);
   assert.match(html, /Qué días concentran más actas/i);
@@ -65,6 +67,12 @@ test("el export agregado conserva las invariantes principales", async () => {
   assert.ok(payload.redLightSummary.repeatShare > 0 && payload.redLightSummary.repeatShare <= 100);
   assert.ok(payload.redLightVehicles.every((item) => item.plate && item.make && item.model && item.ministryFullName && item.dates.length === item.acts));
   assert.ok(payload.redLightVehicles.every((item, index, values) => index === 0 || values[index - 1].acts >= item.acts));
+  assert.equal(payload.amountByMinistry.reduce((sum, item) => sum + item.acts, 0), payload.amountSummary.acts);
+  assert.equal(payload.amountByMinistry.reduce((sum, item) => sum + item.actsWithAmount, 0), payload.amountSummary.actsWithAmount);
+  assert.equal(payload.amountByGroup.reduce((sum, item) => sum + item.acts, 0), payload.amountSummary.acts);
+  assert.ok(Math.abs(payload.amountByMinistry.reduce((sum, item) => sum + item.amount, 0) - payload.amountSummary.amount) < 0.1);
+  assert.ok(Math.abs(payload.amountByGroup.reduce((sum, item) => sum + item.amount, 0) - payload.amountSummary.amount) < 0.1);
+  assert.ok(payload.amountSummary.amount > 0 && payload.amountSummary.coverageShare > 0 && payload.amountSummary.coverageShare <= 100);
   assert.equal(payload.outsideSummary.acts, payload.kpis.currentOutsideActs);
   assert.equal(payload.outsideJurisdictions.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentOutsideActs);
   assert.equal(payload.outsideGroups.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentOutsideActs);

@@ -20,6 +20,7 @@
     "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo.",
     "outsideCaveat": "Universo exploratorio separado: la cobertura de actas fuera de CABA no es suficientemente estable para compararla entre cortes ni permite reconstruir recorridos o motivos de uso.",
     "distanceCaveat": "Distancias en línea recta entre el centroide oficial de CABA y el centroide de cada municipio, según la API Georef Argentina. La etiqueta 'Provincia de Buenos Aires' es demasiado amplia para estimarla.",
+    "amountCaveat": "Suma nominal de los montos informados para las actas vigentes del corte actual en CABA. No incluye actas sin monto y no incorpora actualizaciones, intereses ni gastos; por eso no equivale necesariamente a una deuda exigible o actualizada.",
     "georefSource": "https://www.argentina.gob.ar/node/382958"
   },
   "kpis": {
@@ -1162,6 +1163,280 @@
       "name": "Alcohol y drogas",
       "imputations": 1,
       "acts": 1
+    }
+  ],
+  "amountSummary": {
+    "acts": 49648,
+    "actsWithAmount": 36800,
+    "actsWithoutAmount": 12848,
+    "amount": 7561592653.45,
+    "averageAmount": 205478.06,
+    "coverageShare": 74.1
+  },
+  "amountByMinistry": [
+    {
+      "ministry": "AJG - Jefatura de Gobierno",
+      "acts": 11430,
+      "actsWithAmount": 8660,
+      "actsWithoutAmount": 2770,
+      "amount": 1842116109.1,
+      "averageAmount": 212715.49,
+      "fullName": "Jefatura de Gobierno",
+      "coverageShare": 75.8,
+      "amountShare": 24.4
+    },
+    {
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 9827,
+      "actsWithAmount": 6682,
+      "actsWithoutAmount": 3145,
+      "amount": 1309228718.5,
+      "averageAmount": 195933.66,
+      "fullName": "Ministerio de Espacio Público e Higiene Urbana",
+      "coverageShare": 68.0,
+      "amountShare": 17.3
+    },
+    {
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "acts": 6730,
+      "actsWithAmount": 5104,
+      "actsWithoutAmount": 1626,
+      "amount": 1004923171.75,
+      "averageAmount": 196889.34,
+      "fullName": "Ministerio de Desarrollo Humano y Hábitat",
+      "coverageShare": 75.8,
+      "amountShare": 13.3
+    },
+    {
+      "ministry": "MJGC - Ministerio de Justicia",
+      "acts": 4358,
+      "actsWithAmount": 3467,
+      "actsWithoutAmount": 891,
+      "amount": 775780833.8,
+      "averageAmount": 223761.42,
+      "fullName": "Ministerio de Justicia",
+      "coverageShare": 79.6,
+      "amountShare": 10.3
+    },
+    {
+      "ministry": "MSGC - Ministerio de Salud",
+      "acts": 3709,
+      "actsWithAmount": 2871,
+      "actsWithoutAmount": 838,
+      "amount": 602958653.0,
+      "averageAmount": 210016.95,
+      "fullName": "Ministerio de Salud",
+      "coverageShare": 77.4,
+      "amountShare": 8.0
+    },
+    {
+      "ministry": "MEDGC - Ministerio de Educación",
+      "acts": 3317,
+      "actsWithAmount": 2417,
+      "actsWithoutAmount": 900,
+      "amount": 412020162.9,
+      "averageAmount": 170467.59,
+      "fullName": "Ministerio de Educación",
+      "coverageShare": 72.9,
+      "amountShare": 5.4
+    },
+    {
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "acts": 2013,
+      "actsWithAmount": 1692,
+      "actsWithoutAmount": 321,
+      "amount": 388360661.95,
+      "averageAmount": 229527.58,
+      "fullName": "Jefatura de Gabinete de Ministros",
+      "coverageShare": 84.1,
+      "amountShare": 5.1
+    },
+    {
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "acts": 2342,
+      "actsWithAmount": 1726,
+      "actsWithoutAmount": 616,
+      "amount": 330520520.8,
+      "averageAmount": 191495.09,
+      "fullName": "Ministerio de Hacienda y Finanzas",
+      "coverageShare": 73.7,
+      "amountShare": 4.4
+    },
+    {
+      "ministry": "MIGC - Ministerio de Infraestructura",
+      "acts": 1971,
+      "actsWithAmount": 1493,
+      "actsWithoutAmount": 478,
+      "amount": 326060317.75,
+      "averageAmount": 218392.71,
+      "fullName": "Ministerio de Infraestructura",
+      "coverageShare": 75.7,
+      "amountShare": 4.3
+    },
+    {
+      "ministry": "AVJG - Vicejefatura de Gobierno",
+      "acts": 1767,
+      "actsWithAmount": 1097,
+      "actsWithoutAmount": 670,
+      "amount": 247747892.1,
+      "averageAmount": 225841.29,
+      "fullName": "Vicejefatura de Gobierno",
+      "coverageShare": 62.1,
+      "amountShare": 3.3
+    },
+    {
+      "ministry": "MCGC - Ministerio de Cultura",
+      "acts": 1291,
+      "actsWithAmount": 891,
+      "actsWithoutAmount": 400,
+      "amount": 164300770.5,
+      "averageAmount": 184400.42,
+      "fullName": "Ministerio de Cultura",
+      "coverageShare": 69.0,
+      "amountShare": 2.2
+    },
+    {
+      "ministry": "MDECGC - Ministerio de Desarrollo Económico",
+      "acts": 893,
+      "actsWithAmount": 700,
+      "actsWithoutAmount": 193,
+      "amount": 157574841.3,
+      "averageAmount": 225106.92,
+      "fullName": "Ministerio de Desarrollo Económico",
+      "coverageShare": 78.4,
+      "amountShare": 2.1
+    }
+  ],
+  "amountByGroup": [
+    {
+      "name": "Velocidad",
+      "acts": 15710,
+      "actsWithAmount": 11582,
+      "actsWithoutAmount": 4128,
+      "amount": 3842258304.75,
+      "averageAmount": 331743.94,
+      "coverageShare": 73.7,
+      "amountShare": 50.8
+    },
+    {
+      "name": "Peajes y barreras de autopista",
+      "acts": 18775,
+      "actsWithAmount": 14987,
+      "actsWithoutAmount": 3788,
+      "amount": 2135553770.25,
+      "averageAmount": 142493.75,
+      "coverageShare": 79.8,
+      "amountShare": 28.2
+    },
+    {
+      "name": "Circulación restringida",
+      "acts": 11991,
+      "actsWithAmount": 8239,
+      "actsWithoutAmount": 3752,
+      "amount": 1106591101.55,
+      "averageAmount": 134311.34,
+      "coverageShare": 68.7,
+      "amountShare": 14.6
+    },
+    {
+      "name": "Estacionamiento y detención",
+      "acts": 1724,
+      "actsWithAmount": 1098,
+      "actsWithoutAmount": 626,
+      "amount": 127222660.8,
+      "averageAmount": 115867.63,
+      "coverageShare": 63.7,
+      "amountShare": 1.7
+    },
+    {
+      "name": "Semáforos y cruces ferroviarios",
+      "acts": 404,
+      "actsWithAmount": 231,
+      "actsWithoutAmount": 173,
+      "amount": 112863561.95,
+      "averageAmount": 488586.85,
+      "coverageShare": 57.2,
+      "amountShare": 1.5
+    },
+    {
+      "name": "Peatones y prioridad de paso",
+      "acts": 252,
+      "actsWithAmount": 179,
+      "actsWithoutAmount": 73,
+      "amount": 65017315.6,
+      "averageAmount": 363225.23,
+      "coverageShare": 71.0,
+      "amountShare": 0.9
+    },
+    {
+      "name": "Celular y otras distracciones",
+      "acts": 353,
+      "actsWithAmount": 215,
+      "actsWithoutAmount": 138,
+      "amount": 64889066.95,
+      "averageAmount": 301809.61,
+      "coverageShare": 60.9,
+      "amountShare": 0.9
+    },
+    {
+      "name": "Cinturón y casco",
+      "acts": 302,
+      "actsWithAmount": 183,
+      "actsWithoutAmount": 119,
+      "amount": 64684819.1,
+      "averageAmount": 353468.96,
+      "coverageShare": 60.6,
+      "amountShare": 0.9
+    },
+    {
+      "name": "Documentación e identificación",
+      "acts": 64,
+      "actsWithAmount": 37,
+      "actsWithoutAmount": 27,
+      "amount": 33601146.3,
+      "averageAmount": 908139.09,
+      "coverageShare": 57.8,
+      "amountShare": 0.4
+    },
+    {
+      "name": "Maniobras y conducción riesgosa",
+      "acts": 36,
+      "actsWithAmount": 27,
+      "actsWithoutAmount": 9,
+      "amount": 6996676.35,
+      "averageAmount": 259136.16,
+      "coverageShare": 75.0,
+      "amountShare": 0.1
+    },
+    {
+      "name": "Otros",
+      "acts": 26,
+      "actsWithAmount": 12,
+      "actsWithoutAmount": 14,
+      "amount": 1002239.45,
+      "averageAmount": 83519.95,
+      "coverageShare": 46.2,
+      "amountShare": 0.0
+    },
+    {
+      "name": "Carga y transporte",
+      "acts": 10,
+      "actsWithAmount": 10,
+      "actsWithoutAmount": 0,
+      "amount": 911990.4,
+      "averageAmount": 91199.04,
+      "coverageShare": 100.0,
+      "amountShare": 0.0
+    },
+    {
+      "name": "Alcohol y drogas",
+      "acts": 1,
+      "actsWithAmount": 0,
+      "actsWithoutAmount": 1,
+      "amount": 0.0,
+      "averageAmount": null,
+      "coverageShare": 0.0,
+      "amountShare": 0.0
     }
   ],
   "speedSummary": {

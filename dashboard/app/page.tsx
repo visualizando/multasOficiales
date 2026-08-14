@@ -5,7 +5,12 @@ import data from "./data/dashboard-data.json";
 
 const nf = new Intl.NumberFormat("es-AR");
 const one = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
+const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 type Vehicle = (typeof data.vehicles)[number];
+
+function shortMoney(value: number) {
+  return value >= 1_000_000_000 ? `$ ${one.format(value / 1_000_000_000)} mil M` : `$ ${one.format(value / 1_000_000)} M`;
+}
 
 function fullMinistry(value: string) {
   return value.includes(" - ") ? value.split(" - ")[1] : value;
@@ -152,6 +157,32 @@ function RiskScatter({ vehicles }: { vehicles: Vehicle[] }) {
   </svg></div>;
 }
 
+function AmountBars({ items }: { items: { name: string; amount: number; acts: number; coverageShare: number }[] }) {
+  const max = Math.max(...items.map((item) => item.amount));
+  return <div className="amount-bars">{items.map((item) => <div className="amount-row" key={item.name}>
+    <div><span>{item.name}</span><b>{shortMoney(item.amount)}</b></div>
+    <div className="amount-track"><span style={{ width: `${100 * item.amount / max}%` }} /></div>
+    <small>{nf.format(item.acts)} actas · monto disponible en {one.format(item.coverageShare)}%</small>
+  </div>)}</div>;
+}
+
+function AmountScatter() {
+  const items = data.amountByMinistry;
+  const width = 900, height = 430, padX = 70, padY = 42;
+  const maxActs = Math.max(...items.map((item) => item.acts));
+  const maxAmount = Math.max(...items.map((item) => item.amount));
+  const x = (acts: number) => padX + (acts / maxActs) * (width - padX * 2);
+  const y = (amount: number) => height - padY - (amount / maxAmount) * (height - padY * 2);
+  const ticks = [0, .25, .5, .75, 1];
+  return <div className="chart-scroll"><svg className="amount-scatter" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Organismos según cantidad de actas y monto informado">
+    {ticks.map((tick) => <g key={`y-${tick}`}><line x1={padX} x2={width-padX} y1={y(maxAmount*tick)} y2={y(maxAmount*tick)} className="grid-line"/><text x={padX-10} y={y(maxAmount*tick)+4} textAnchor="end" className="axis-label">{shortMoney(maxAmount*tick)}</text></g>)}
+    {ticks.map((tick) => <g key={`x-${tick}`}><line x1={x(maxActs*tick)} x2={x(maxActs*tick)} y1={padY} y2={height-padY} className="grid-line vertical"/><text x={x(maxActs*tick)} y={height-13} textAnchor="middle" className="axis-label">{nf.format(Math.round(maxActs*tick))}</text></g>)}
+    {items.map((item, index) => <g key={item.ministry}><circle cx={x(item.acts)} cy={y(item.amount)} r={7 + item.amountShare / 5} className={`amount-dot tone-${index % 5}`}><title>{item.fullName} · {nf.format(item.acts)} actas · {money.format(item.amount)} informados · cobertura {one.format(item.coverageShare)}%</title></circle><text x={x(item.acts)+10} y={y(item.amount)-9} className="point-label amount-label">{item.ministry.split(" - ")[0]}</text></g>)}
+    <text x={width/2} y={height-1} textAnchor="middle" className="axis-title">Cantidad de actas vigentes</text>
+    <text x="15" y={height/2} textAnchor="middle" transform={`rotate(-90 15 ${height/2})`} className="axis-title">Monto informado</text>
+  </svg></div>;
+}
+
 export default function Home() {
   const [ministry, setMinistry] = useState("Todos");
   const [groupMode, setGroupMode] = useState<"primary" | "detected">("primary");
@@ -173,7 +204,7 @@ export default function Home() {
     <nav className="site-nav" aria-label="Secciones del informe">
       <a className="site-brand" href="#inicio"><span className="brand-mark">MO</span><span>Multas oficiales</span></a>
       <div className="nav-links">
-        <a href="#flota">Flota</a><a href="#infracciones">Infracciones</a><a href="#ranking">Top 10</a><a href="#velocidad">Velocidad</a><a href="#semaforos">Semáforos</a><a href="#tiempo">Cuándo</a><a href="#fuera-caba">Fuera de CABA</a><a href="#hallazgos">Hallazgos</a>
+        <a href="#flota">Flota</a><a href="#infracciones">Infracciones</a><a href="#velocidad">Velocidad</a><a href="#semaforos">Semáforos</a><a href="#ranking">Top 10</a><a href="#montos">Montos</a><a href="#tiempo">Cuándo</a><a href="#fuera-caba">Fuera de CABA</a><a href="#hallazgos">Hallazgos</a>
       </div>
       <span className="status"><i /> corte actual</span>
     </nav>
@@ -223,6 +254,12 @@ export default function Home() {
     <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">04</span><h2>Organismos: volumen y tasa</h2></div></div><p className="panel-note">La tasa por vehículo de flota evita premiar o castigar automáticamente a los organismos más grandes. Tocá un organismo para aplicar el filtro. Autoridades según padrón 2025.</p><div className="ministry-table"><div className="table-head"><span>Organismo</span><span>Actas</span><span>Por vehículo</span><span>% riesgo</span></div>{data.ministries.map((item) => <button key={item.ministry} onClick={() => setMinistry(item.ministry)} className={ministry === item.ministry ? "selected" : ""}><span><b>{item.fullName}</b><small>{item.fleetVehicles} móviles</small><small className="authority">A cargo: {item.authority.name} ({item.authority.role})</small></span><span>{nf.format(item.acts)}</span><span>{one.format(item.actsPerFleetVehicle)}</span><span>{one.format(item.riskShare)}%</span></button>)}</div><p className="source-note">{data.meta.authoritiesCaveat}</p></section>
 
     <section className="dashboard-section vehicle-ranking anchor-section" id="ranking"><div className="ranking-heading"><div><span>Top 10 · filtro activo</span><h2>Los autos con más multas</h2><p>Diez fichas para comparar volumen, novedades y peso de las conductas de riesgo.</p></div><strong>{one.format(top10Share)}%<small> de las actas visibles</small></strong></div><div className="vehicle-card-grid">{topVehicles.map((vehicle, index) => <article className={`vehicle-card ${vehicle.riskShare >= 50 ? "high-risk" : ""}`} key={vehicle.plate}><div className="vehicle-card-top"><span>{String(index + 1).padStart(2, "0")}</span><em>{vehicle.riskShare >= 50 ? "riesgo alto" : "seguimiento"}</em></div><h3>{vehicle.plate}</h3><p>{vehicle.make} {vehicle.model} · {vehicle.year ?? "año s/d"}</p><small>{fullMinistry(vehicle.ministry)}</small><div className="vehicle-stats"><div><strong>{nf.format(vehicle.acts)}</strong><span>actas</span></div><div><strong>{nf.format(vehicle.newActs)}</strong><span>nuevas</span></div><div><strong>{one.format(vehicle.riskShare)}%</strong><span>riesgo</span></div></div></article>)}</div></section>
+
+    <section className="dashboard-section chapter-heading amount-heading anchor-section" id="montos"><span>Montos</span><h2>La dimensión económica de las multas</h2><p className="chapter-note">Una estimación nominal basada únicamente en los importes informados para las actas vigentes en CABA. La cobertura incompleta exige leerla como un piso, no como una deuda definitiva.</p><div className="amount-kpis"><Kpi value={shortMoney(data.amountSummary.amount)} label="Monto informado" note={`${nf.format(data.amountSummary.actsWithAmount)} actas con importe`}/><Kpi value={`${one.format(data.amountSummary.coverageShare)}%`} label="Cobertura monetaria" note={`${nf.format(data.amountSummary.actsWithoutAmount)} actas sin monto`}/><Kpi value={money.format(data.amountSummary.averageAmount)} label="Promedio por acta informada" note="sin actualizar ni sumar intereses"/></div><div className="method-note"><b>Alcance.</b> {data.meta.amountCaveat}</div></section>
+
+    <section className="dashboard-section two-columns amount-columns"><article className="panel"><div className="panel-heading"><div><span className="section-number">$1</span><h2>Cuánto acumula cada organismo</h2></div></div><p className="panel-note">Suma de importes disponibles. El porcentaje de cobertura permite comparar cuánto del universo tiene monto informado.</p><AmountBars items={data.amountByMinistry.map((item) => ({ ...item, name: item.fullName }))}/></article><article className="panel"><div className="panel-heading"><div><span className="section-number">$2</span><h2>Qué infracciones explican el monto</h2></div></div><p className="panel-note">Cada acta se asigna una sola vez a su grupo principal, evitando duplicar importes.</p><AmountBars items={data.amountByGroup}/></article></section>
+
+    <section className="dashboard-section panel wide amount-panel"><div className="panel-heading"><div><span className="section-number">$3</span><h2>Más multas, más monto</h2></div><span className="legend"><i className="amount-key"/> tamaño = participación en el monto</span></div><p className="panel-note">Cada punto es un organismo. Hacia la derecha aumenta la cantidad de actas; hacia arriba, la suma nominal informada.</p><AmountScatter/><div className="method-note">El gráfico muestra volumen, no capacidad presupuestaria ni gravedad jurídica. Pasá el cursor por los puntos para ver valores y cobertura.</div></section>
 
     <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">06</span><h2>Cuándo ocurrieron las actas que siguen vigentes</h2></div><span className="legend">2020—2026</span></div><p className="panel-note">Es fecha de infracción, no fecha de consulta. Los meses recientes pueden estar incompletos.</p><MonthlyChart/></section>
 

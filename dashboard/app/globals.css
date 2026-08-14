@@ -218,6 +218,38 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px;
 .vehicle-stats strong { font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .vehicle-stats span { margin-top: 2px; color: var(--muted); font-size: 8px; text-transform: uppercase; }
 
+.amount-heading { margin-top: 70px; }
+.amount-heading > span { color: var(--green); }
+.amount-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; border-top: 1px solid var(--ink); }
+.amount-kpis .kpi-card { display: block; padding: 18px 16px 16px 0; border-right: 1px solid var(--soft-line); }
+.amount-kpis .kpi-card + .kpi-card { padding-left: 16px; }
+.amount-kpis .kpi-card:last-child { border-right: 0; }
+.amount-kpis .kpi-card strong { display: block; margin: 10px 0 5px; color: var(--green); font-size: clamp(24px, 3vw, 34px); text-align: left; }
+.amount-kpis .kpi-card p { min-height: 32px; }
+.two-columns.amount-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px; width: min(1180px, calc(100% - 40px)); }
+.two-columns.amount-columns > .panel + .panel { margin-top: 0; }
+.amount-bars { display: flex; flex-direction: column; gap: 14px; }
+.amount-row > div:first-child { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 5px; font-size: 11px; }
+.amount-row > div:first-child span { max-width: 72%; }
+.amount-row > div:first-child b { color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amount-track { height: 9px; overflow: hidden; border-radius: 99px; background: #e4e8e2; }
+.amount-track span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.amount-row:nth-child(5n + 2) .amount-track span { background: var(--cyan); }
+.amount-row:nth-child(5n + 3) .amount-track span { background: var(--violet); }
+.amount-row:nth-child(5n + 4) .amount-track span { background: var(--amber); }
+.amount-row:nth-child(5n + 5) .amount-track span { background: var(--blue); }
+.amount-row > small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+.amount-panel { margin-top: 54px; }
+.amount-scatter { display: block; width: 100%; min-width: 700px; }
+.amount-dot { fill: var(--green); fill-opacity: .62; stroke: #2f5d37; stroke-width: 1; }
+.amount-dot.tone-1 { fill: var(--cyan); stroke: #0e6877; }
+.amount-dot.tone-2 { fill: var(--violet); stroke: #4d397c; }
+.amount-dot.tone-3 { fill: var(--amber); stroke: #6e481e; }
+.amount-dot.tone-4 { fill: var(--blue); stroke: #254b61; }
+.amount-dot:hover { fill-opacity: .95; stroke-width: 2; }
+.amount-label { font-size: 10px; }
+.legend .amount-key { border-radius: 2px; background: var(--green); }
+
 .speed-heading { margin-top: 82px; }
 .speed-kpis { margin-top: 26px; border-top: 1px solid var(--ink); }
 .speed-kpis .kpi-card:last-child { border-bottom: 0; }
@@ -413,6 +445,10 @@ footer p { max-width: 680px; margin: 6px 0 0; color: var(--muted); font-size: 12
   .vehicle-ranking { width: min(100% - 16px, 1180px); padding-right: 12px; padding-left: 12px; }
   .vehicle-card-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; grid-template-columns: none; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; }
   .vehicle-card { scroll-snap-align: start; }
+  .amount-kpis { display: block; }
+  .amount-kpis .kpi-card, .amount-kpis .kpi-card + .kpi-card { padding-right: 0; padding-left: 0; border-right: 0; }
+  .two-columns.amount-columns { display: block; width: min(100% - 16px, 1180px); }
+  .two-columns.amount-columns > .panel + .panel { margin-top: 38px; }
   .weekday-chart { gap: 4px; min-height: 240px; }
   .weekday-column { grid-template-rows: 20px 140px 20px 18px; }
   .weekday-track { height: 140px; }
@@ -449,6 +485,8 @@ footer p { max-width: 680px; margin: 6px 0 0; color: var(--muted); font-size: 12
 @media (min-width: 681px) and (max-width: 980px) {
   .site-nav .status { display: none; }
   .vehicle-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two-columns.amount-columns { grid-template-columns: 1fr; }
+  .two-columns.amount-columns > .panel + .panel { margin-top: 38px; }
   .two-columns.uneven { display: block; width: min(860px, calc(100% - 40px)); }
   .two-columns.uneven > .panel + .panel { margin-top: 58px; }
 }
