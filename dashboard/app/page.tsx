@@ -127,6 +127,15 @@ function SpeedTierBars() {
   </div>)}</div>;
 }
 
+function RedLightMinistryBars() {
+  const max = Math.max(...data.redLightMinistries.map((item) => item.acts));
+  return <div className="red-light-ministry-bars">{data.redLightMinistries.map((item) => <div className="red-light-ministry-row" key={item.ministry}>
+    <div><span>{item.fullName}</span><b>{nf.format(item.acts)}</b></div>
+    <div className="red-light-ministry-track"><span style={{ width: `${100 * item.acts / max}%` }} /></div>
+    <small>{one.format(item.share)}% · {nf.format(item.vehicles)} vehículos</small>
+  </div>)}</div>;
+}
+
 function RiskScatter({ vehicles }: { vehicles: Vehicle[] }) {
   const width = 900, height = 410, padX = 58, padY = 34;
   const maxActs = Math.max(...vehicles.map((vehicle) => vehicle.acts), 1);
@@ -195,6 +204,12 @@ export default function Home() {
     <section className="dashboard-section panel wide speed-panel"><div className="panel-heading"><div><span className="section-number">V1</span><h2>Los tramos de velocidad</h2></div></div><p className="panel-note">Se destacan en rojo las actas que superan el límite en más de 30% y las que registran más de 140 km/h.</p><SpeedTierBars/><div className="severe-speed-callouts"><article><span>Más de 30% y hasta 140 km/h</span><strong>{nf.format(data.speedSummary.overThirtyActs)}</strong><p>actas vigentes</p></article><article><span>Más de 140 km/h</span><strong>{nf.format(data.speedSummary.over140Acts)}</strong><p>actas vigentes</p></article></div><div className="method-note"><b>Criterio.</b> {data.meta.speedCaveat}</div></section>
 
     <section className="dashboard-section panel wide speed-panel over140-panel"><div className="panel-heading"><div><span className="section-number">V2</span><h2>Los vehículos con actas por más de 140 km/h</h2></div></div><p className="panel-note">Son <b>{nf.format(data.speedSummary.over140Acts)} actas</b> correspondientes a <b>{nf.format(data.speedSummary.over140Vehicles)} vehículos</b>. Se agrupan por patente y se muestran las fechas registradas.</p><div className="over140-list">{data.over140Vehicles.map((item, index) => <article key={item.plate}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{item.plate}</b><small>{item.make} {item.model} · {item.year ?? "año s/d"}</small><small>{item.ministryFullName}</small></div><div className="over140-dates">{item.dates.map((date) => <time key={date} dateTime={date}>{formatDay(date)}</time>)}</div><strong>{item.acts}<small> {item.acts === 1 ? "acta" : "actas"}</small></strong></article>)}</div></section>
+
+    <section className="dashboard-section chapter-heading red-light-heading"><span>Semáforos en rojo</span><h2>Vehículos oficiales que cruzaron con luz roja</h2><p className="chapter-note">El recorte incluye solamente las actas cuya descripción dice “Violar Luz Roja”. No suma cruces ferroviarios ni otras conductas agrupadas bajo semáforos.</p><div className="red-light-kpis"><Kpi value={data.redLightSummary.acts} label="Actas por luz roja" note={`${nf.format(data.redLightSummary.vehicles)} vehículos`}/><Kpi value={data.redLightSummary.repeatVehicles} label="Vehículos reincidentes" note="tienen dos actas o más"/><Kpi value={data.redLightSummary.repeatActs} label="Actas de reincidentes" note={`${one.format(data.redLightSummary.repeatShare)}% de los casos`}/></div><div className="method-note"><b>Criterio.</b> {data.meta.redLightCaveat}</div></section>
+
+    <section className="dashboard-section panel wide red-light-panel"><div className="panel-heading"><div><span className="section-number">S1</span><h2>Qué organismos concentran los cruces en rojo</h2></div></div><p className="panel-note">Se muestran cantidad de actas, participación sobre el total y vehículos involucrados. El volumen no está ajustado por el tamaño de cada flota.</p><RedLightMinistryBars/></section>
+
+    <section className="dashboard-section panel wide red-light-panel"><div className="panel-heading"><div><span className="section-number">S2</span><h2>Vehículos con más actas por luz roja</h2></div></div><p className="panel-note">Los 15 primeros del ranking. El máximo observado es de <b>{nf.format(data.redLightSummary.maxActs)} actas</b> para un mismo vehículo.</p><div className="over140-list red-light-list">{data.redLightVehicles.map((item, index) => <article key={item.plate}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{item.plate}</b><small>{item.make} {item.model} · {item.year ?? "año s/d"}</small><small>{item.ministryFullName}</small></div><div className="over140-dates">{item.dates.map((date) => <time key={date} dateTime={date}>{formatDay(date)}</time>)}</div><strong>{item.acts}<small> actas</small></strong></article>)}</div></section>
 
     <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">03</span><h2>Mapa de riesgo por vehículo</h2></div><div className="legend"><i/> tamaño = actas nuevas · rojo = 50% o más de riesgo</div></div><p className="panel-note">Arriba: mayor proporción de actas con conductas de riesgo. A la derecha: más actas. Pasá el cursor por cada punto.</p><RiskScatter vehicles={vehicles}/><div className="method-note"><b>Indicador provisional.</b> {data.meta.riskCaveat}</div></section>
 

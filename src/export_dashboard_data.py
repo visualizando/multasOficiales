@@ -267,6 +267,55 @@ def main() -> None:
         "over140Vehicles": len(over_140_vehicles),
     }
 
+    red_light_acts = rows(connection, """
+        SELECT m.patente AS plate, m.fecha_infraccion AS date,
+               v.marca AS make, v.modelo AS model, v.anio AS year,
+               v.ministerio AS ministry
+        FROM v_multas_caba_actual m
+        JOIN vehiculos v USING (patente)
+        WHERE m.descripcion_normalizada LIKE '%violar luz roja%'
+        ORDER BY m.patente, m.fecha_infraccion
+    """)
+    red_light_by_vehicle: dict[str, dict] = {}
+    for act in red_light_acts:
+        vehicle = red_light_by_vehicle.setdefault(act["plate"], {
+            "plate": act["plate"],
+            "make": act["make"],
+            "model": act["model"],
+            "year": act["year"],
+            "ministry": act["ministry"],
+            "ministryFullName": full_ministry_name(act["ministry"]),
+            "acts": 0,
+            "dates": [],
+        })
+        vehicle["acts"] += 1
+        vehicle["dates"].append(act["date"][:10])
+    red_light_vehicles_all = sorted(
+        red_light_by_vehicle.values(),
+        key=lambda item: (-item["acts"], item["plate"]),
+    )
+    red_light_vehicles = red_light_vehicles_all[:15]
+    red_light_repeat_vehicles = [item for item in red_light_vehicles_all if item["acts"] > 1]
+    red_light_ministries = rows(connection, """
+        SELECT ministerio AS ministry, COUNT(*) AS acts,
+               COUNT(DISTINCT patente) AS vehicles
+        FROM v_multas_caba_actual
+        WHERE descripcion_normalizada LIKE '%violar luz roja%'
+        GROUP BY ministerio ORDER BY acts DESC, ministerio
+    """)
+    for item in red_light_ministries:
+        item["fullName"] = full_ministry_name(item["ministry"])
+        item["share"] = round(100 * item["acts"] / len(red_light_acts), 1)
+    red_light_summary = {
+        "acts": len(red_light_acts),
+        "vehicles": len(red_light_vehicles_all),
+        "ministries": len(red_light_ministries),
+        "repeatVehicles": len(red_light_repeat_vehicles),
+        "repeatActs": sum(item["acts"] for item in red_light_repeat_vehicles),
+        "repeatShare": round(100 * sum(item["acts"] for item in red_light_repeat_vehicles) / len(red_light_acts), 1),
+        "maxActs": red_light_vehicles_all[0]["acts"],
+    }
+
     ministries = rows(connection, f"""
         WITH fleet AS (
           SELECT ministerio, COUNT(*) AS fleetVehicles FROM vehiculos GROUP BY ministerio
@@ -516,6 +565,14 @@ def main() -> None:
             "tone": "red",
         },
         {
+            "title": "Cruces con luz roja",
+            "number": red_light_summary["acts"],
+            "unit": " actas",
+            "data": f'{es_number(red_light_summary["vehicles"])} vehículos; {es_number(red_light_summary["repeatVehicles"])} tienen más de una',
+            "finding": f'Los vehículos reincidentes concentran {es_number(red_light_summary["repeatShare"])}% de estas actas.',
+            "tone": "red",
+        },
+        {
             "title": "Peajes y barreras",
             "number": group_lookup["Peajes y barreras de autopista"]["acts"],
             "unit": "",
@@ -612,6 +669,7 @@ def main() -> None:
             "riskDefinition": sorted(RISK_GROUPS),
             "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
             "speedCaveat": "Para este informe se consideran graves los tramos de más de 30% sobre el límite y de más de 140 km/h. Es una definición editorial, no una calificación jurídica. La fuente no informa la velocidad exacta ni el límite de la vía.",
+            "redLightCaveat": "Para este informe, violar la luz roja se trata como una conducta vial grave por su potencial de daño. Es una definición editorial y no reemplaza la calificación jurídica de cada acta. Se cuenta una vez cada acta cuya descripción contiene 'Violar Luz Roja'.",
             "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
             "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
             "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
@@ -629,6 +687,9 @@ def main() -> None:
         "speedSummary": speed_summary,
         "speedTiers": speed_tiers,
         "over140Vehicles": over_140_vehicles,
+        "redLightSummary": red_light_summary,
+        "redLightMinistries": red_light_ministries,
+        "redLightVehicles": red_light_vehicles,
         "ministries": ministries,
         "evolution": evolution,
         "monthly": monthly,

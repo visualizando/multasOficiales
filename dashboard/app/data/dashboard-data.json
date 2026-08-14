@@ -13,6 +13,7 @@
     ],
     "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
     "speedCaveat": "Para este informe se consideran graves los tramos de más de 30% sobre el límite y de más de 140 km/h. Es una definición editorial, no una calificación jurídica. La fuente no informa la velocidad exacta ni el límite de la vía.",
+    "redLightCaveat": "Para este informe, violar la luz roja se trata como una conducta vial grave por su potencial de daño. Es una definición editorial y no reemplaza la calificación jurídica de cada acta. Se cuenta una vez cada acta cuya descripción contiene 'Violar Luz Roja'.",
     "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
     "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
     "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
@@ -1404,6 +1405,329 @@
       "acts": 1,
       "dates": [
         "2024-07-28"
+      ]
+    }
+  ],
+  "redLightSummary": {
+    "acts": 411,
+    "vehicles": 282,
+    "ministries": 12,
+    "repeatVehicles": 83,
+    "repeatActs": 212,
+    "repeatShare": 51.6,
+    "maxActs": 8
+  },
+  "redLightMinistries": [
+    {
+      "ministry": "AJG - Jefatura de Gobierno",
+      "acts": 102,
+      "vehicles": 66,
+      "fullName": "Jefatura de Gobierno",
+      "share": 24.8
+    },
+    {
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 87,
+      "vehicles": 60,
+      "fullName": "Ministerio de Espacio Público e Higiene Urbana",
+      "share": 21.2
+    },
+    {
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "acts": 52,
+      "vehicles": 35,
+      "fullName": "Ministerio de Desarrollo Humano y Hábitat",
+      "share": 12.7
+    },
+    {
+      "ministry": "MSGC - Ministerio de Salud",
+      "acts": 52,
+      "vehicles": 32,
+      "fullName": "Ministerio de Salud",
+      "share": 12.7
+    },
+    {
+      "ministry": "MJGC - Ministerio de Justicia",
+      "acts": 35,
+      "vehicles": 22,
+      "fullName": "Ministerio de Justicia",
+      "share": 8.5
+    },
+    {
+      "ministry": "AVJG - Vicejefatura de Gobierno",
+      "acts": 18,
+      "vehicles": 13,
+      "fullName": "Vicejefatura de Gobierno",
+      "share": 4.4
+    },
+    {
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "acts": 18,
+      "vehicles": 14,
+      "fullName": "Ministerio de Hacienda y Finanzas",
+      "share": 4.4
+    },
+    {
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "acts": 12,
+      "vehicles": 8,
+      "fullName": "Jefatura de Gabinete de Ministros",
+      "share": 2.9
+    },
+    {
+      "ministry": "MEDGC - Ministerio de Educación",
+      "acts": 11,
+      "vehicles": 11,
+      "fullName": "Ministerio de Educación",
+      "share": 2.7
+    },
+    {
+      "ministry": "MIGC - Ministerio de Infraestructura",
+      "acts": 11,
+      "vehicles": 10,
+      "fullName": "Ministerio de Infraestructura",
+      "share": 2.7
+    },
+    {
+      "ministry": "MCGC - Ministerio de Cultura",
+      "acts": 8,
+      "vehicles": 7,
+      "fullName": "Ministerio de Cultura",
+      "share": 1.9
+    },
+    {
+      "ministry": "MDECGC - Ministerio de Desarrollo Económico",
+      "acts": 5,
+      "vehicles": 4,
+      "fullName": "Ministerio de Desarrollo Económico",
+      "share": 1.2
+    }
+  ],
+  "redLightVehicles": [
+    {
+      "plate": "AF975NR",
+      "make": "TOYOTA",
+      "model": "ETIOS",
+      "year": 2023,
+      "ministry": "MSGC - Ministerio de Salud",
+      "ministryFullName": "Ministerio de Salud",
+      "acts": 8,
+      "dates": [
+        "2023-12-22",
+        "2025-04-01",
+        "2025-09-01",
+        "2025-09-17",
+        "2026-02-03",
+        "2026-02-04",
+        "2026-02-24",
+        "2026-03-20"
+      ]
+    },
+    {
+      "plate": "AC225JV",
+      "make": "CITROEN",
+      "model": "C4 LOUNGE",
+      "year": 2017,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 5,
+      "dates": [
+        "2024-11-16",
+        "2025-04-06",
+        "2025-05-18",
+        "2025-06-15",
+        "2026-06-25"
+      ]
+    },
+    {
+      "plate": "AA621KY",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2016,
+      "ministry": "MJGC - Ministerio de Justicia",
+      "ministryFullName": "Ministerio de Justicia",
+      "acts": 4,
+      "dates": [
+        "2023-11-27",
+        "2024-04-20",
+        "2024-11-27",
+        "2025-11-13"
+      ]
+    },
+    {
+      "plate": "AC550UF",
+      "make": "M.BENZ",
+      "model": "SPRINTER",
+      "year": 2018,
+      "ministry": "MSGC - Ministerio de Salud",
+      "ministryFullName": "Ministerio de Salud",
+      "acts": 4,
+      "dates": [
+        "2020-01-29",
+        "2020-02-12",
+        "2025-08-22",
+        "2026-01-29"
+      ]
+    },
+    {
+      "plate": "AD220VJ",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2018,
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat",
+      "acts": 4,
+      "dates": [
+        "2021-10-12",
+        "2024-04-06",
+        "2024-08-29",
+        "2026-03-04"
+      ]
+    },
+    {
+      "plate": "AD383LE",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 4,
+      "dates": [
+        "2024-10-25",
+        "2024-11-24",
+        "2025-05-31",
+        "2026-05-29"
+      ]
+    },
+    {
+      "plate": "AF362PL",
+      "make": "NISSAN",
+      "model": "FRONTIER",
+      "year": 2022,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 4,
+      "dates": [
+        "2023-02-17",
+        "2023-05-19",
+        "2023-09-09",
+        "2023-10-20"
+      ]
+    },
+    {
+      "plate": "AF871TT",
+      "make": "TOYOTA",
+      "model": "HILUX",
+      "year": 2023,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 4,
+      "dates": [
+        "2024-03-04",
+        "2025-04-29",
+        "2025-12-01",
+        "2026-03-30"
+      ]
+    },
+    {
+      "plate": "KZM823",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2012,
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 4,
+      "dates": [
+        "2024-06-17",
+        "2024-12-26",
+        "2025-04-07",
+        "2026-06-24"
+      ]
+    },
+    {
+      "plate": "LKZ631",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2012,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 4,
+      "dates": [
+        "2025-12-23",
+        "2026-05-19",
+        "2026-05-27",
+        "2026-06-10"
+      ]
+    },
+    {
+      "plate": "OEA879",
+      "make": "PEUGEOT",
+      "model": "PARTNER",
+      "year": 2014,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 4,
+      "dates": [
+        "2024-07-05",
+        "2024-10-18",
+        "2025-04-28",
+        "2026-03-16"
+      ]
+    },
+    {
+      "plate": "AA755FK",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2016,
+      "ministry": "AVJG - Vicejefatura de Gobierno",
+      "ministryFullName": "Vicejefatura de Gobierno",
+      "acts": 3,
+      "dates": [
+        "2020-01-28",
+        "2024-12-30",
+        "2025-08-16"
+      ]
+    },
+    {
+      "plate": "AA894PU",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2016,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 3,
+      "dates": [
+        "2025-01-29",
+        "2026-06-05",
+        "2026-06-30"
+      ]
+    },
+    {
+      "plate": "AB908HR",
+      "make": "FORD",
+      "model": "RANGER",
+      "year": 2017,
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 3,
+      "dates": [
+        "2020-03-03",
+        "2023-05-09",
+        "2025-05-05"
+      ]
+    },
+    {
+      "plate": "AB978RN",
+      "make": "VOLKSWAGEN",
+      "model": "AMAROK",
+      "year": 2017,
+      "ministry": "MEPHUGC - Ministerio de Espacio Público e Higiene Urbana",
+      "ministryFullName": "Ministerio de Espacio Público e Higiene Urbana",
+      "acts": 3,
+      "dates": [
+        "2024-03-09",
+        "2025-09-15",
+        "2026-04-22"
       ]
     }
   ],
@@ -14641,6 +14965,14 @@
       "unit": " actas",
       "data": "2.077 superan el límite en más de 30% y 18 registran más de 140 km/h",
       "finding": "La fuente informa el tramo de velocidad, pero no la velocidad exacta registrada.",
+      "tone": "red"
+    },
+    {
+      "title": "Cruces con luz roja",
+      "number": 411,
+      "unit": " actas",
+      "data": "282 vehículos; 83 tienen más de una",
+      "finding": "Los vehículos reincidentes concentran 51,6% de estas actas.",
       "tone": "red"
     },
     {

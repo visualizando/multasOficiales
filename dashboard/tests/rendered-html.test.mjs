@@ -21,6 +21,7 @@ test("renderiza el explorador de multas", async () => {
   assert.match(html, /49\.648/);
   assert.match(html, /Mapa de riesgo por vehículo/i);
   assert.match(html, /Los vehículos con actas por más de 140 km\/h/i);
+  assert.match(html, /Vehículos oficiales que cruzaron con luz roja/i);
   assert.match(html, /Qué días concentran más actas/i);
   assert.match(html, /No es posible analizar horarios/i);
   assert.match(html, /Vehículos porteños, infracciones bonaerenses/i);
@@ -59,6 +60,11 @@ test("el export agregado conserva las invariantes principales", async () => {
   assert.equal(payload.speedSummary.over140Acts, payload.over140Vehicles.reduce((sum, item) => sum + item.acts, 0));
   assert.equal(payload.speedSummary.over140Vehicles, payload.over140Vehicles.length);
   assert.ok(payload.over140Vehicles.every((item) => item.plate && item.make && item.model && item.ministryFullName && item.dates.length === item.acts));
+  assert.equal(payload.redLightMinistries.reduce((sum, item) => sum + item.acts, 0), payload.redLightSummary.acts);
+  assert.ok(payload.redLightSummary.repeatActs > payload.redLightSummary.repeatVehicles);
+  assert.ok(payload.redLightSummary.repeatShare > 0 && payload.redLightSummary.repeatShare <= 100);
+  assert.ok(payload.redLightVehicles.every((item) => item.plate && item.make && item.model && item.ministryFullName && item.dates.length === item.acts));
+  assert.ok(payload.redLightVehicles.every((item, index, values) => index === 0 || values[index - 1].acts >= item.acts));
   assert.equal(payload.outsideSummary.acts, payload.kpis.currentOutsideActs);
   assert.equal(payload.outsideJurisdictions.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentOutsideActs);
   assert.equal(payload.outsideGroups.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentOutsideActs);

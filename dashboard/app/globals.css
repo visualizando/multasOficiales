@@ -182,6 +182,17 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px;
 .over140-dates time { color: var(--muted); font-size: 10px; }
 .over140-list article > strong { color: var(--red); font-size: 24px; font-weight: 400; text-align: right; }
 .over140-list article > strong small { display: inline; }
+.red-light-heading { margin-top: 82px; }
+.red-light-kpis { margin-top: 26px; border-top: 1px solid var(--ink); }
+.red-light-kpis .kpi-card:last-child { border-bottom: 0; }
+.red-light-panel { margin-top: 28px; }
+.red-light-ministry-bars { display: flex; flex-direction: column; gap: 16px; }
+.red-light-ministry-row > div:first-child { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 5px; font-size: 12px; }
+.red-light-ministry-row > div:first-child b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.red-light-ministry-track { height: 8px; background: #f3e7e3; }
+.red-light-ministry-track span { display: block; height: 100%; background: var(--red); }
+.red-light-ministry-row > small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.red-light-list article:first-child { background: #fff7f4; box-shadow: inset 3px 0 0 var(--red); }
 
 .rank-panel ol { margin: 0; padding: 0; list-style: none; counter-reset: rank; }
 .rank-panel li { counter-increment: rank; display: grid; grid-template-columns: 34px 1fr auto auto; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--soft-line); }
