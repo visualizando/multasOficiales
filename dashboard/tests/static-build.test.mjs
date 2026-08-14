@@ -15,6 +15,7 @@ test("genera una portada estática completa", async () => {
   assert.doesNotMatch(html, /dist\/server|wrangler\.json/i);
   assert.match(html, /(?:src|href)=["']\/multas\//);
   assert.doesNotMatch(html, /(?:src|href)=["']\/(?:_next|favicon|og)/);
+  assert.doesNotMatch(html.replaceAll("/multas/_next/", ""), /\/_next\//);
 });
 
 test("incluye todos los recursos locales referenciados por la portada", async () => {
@@ -31,4 +32,6 @@ test("incluye todos los recursos locales referenciados por la portada", async ()
     await access(path.join(staticRoot, localReference));
   }
   await access(path.join(staticRoot, ".htaccess"));
+  const htaccess = await readFile(path.join(staticRoot, ".htaccess"), "utf8");
+  assert.match(htaccess, /Cache-Control.*no-cache/i);
 });

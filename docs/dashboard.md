@@ -20,6 +20,8 @@ El comando genera `dashboard/dist-static/` con las rutas preparadas para `https:
 
 La salida incluye un `index.html`, los recursos necesarios y un `.htaccess` mínimo que desactiva el listado de directorios. Si cambia la ruta pública, modificar el argumento `--base /multas/` del script `build:dreamhost`.
 
+Para conservar la interactividad hay que subir **todo el contenido** regenerado de `dist-static`, incluidos `_next/` y `.htaccess`. El HTML se publica sin caché persistente para evitar que una portada vieja intente cargar archivos JavaScript de otra compilación.
+
 El exportador `src/export_dashboard_data.py` consulta SQLite y escribe agregados en `dashboard/app/data/dashboard-data.json`. No exporta descripciones ni filas individuales.
 
 ## Gráficos incluidos

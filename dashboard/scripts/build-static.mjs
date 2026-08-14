@@ -45,10 +45,21 @@ if (!response.ok) {
 }
 
 const renderedHtml = await response.text();
-const html = publicBase === "/" ? renderedHtml : renderedHtml.replace(
+let html = publicBase === "/" ? renderedHtml : renderedHtml.replace(
   /(src|href|content)=(["'])\/(?!\/)/g,
   `$1=$2${publicBase}`,
 );
+
+// Vinext también serializa rutas absolutas dentro del CSS de fuentes y del
+// payload RSC. Si quedan apuntando a /_next, la página puede verse gracias al
+// HTML inicial pero no hidratar sus controles al publicarse en una subcarpeta.
+if (publicBase !== "/") {
+  const protectedNextBase = "__MULTAS_STATIC_NEXT_BASE__";
+  html = html
+    .replaceAll(`${publicBase}_next/`, protectedNextBase)
+    .replaceAll("/_next/", `${publicBase}_next/`)
+    .replaceAll(protectedNextBase, `${publicBase}_next/`);
+}
 if (!html.includes("Multas oficiales") || !html.includes("<script")) {
   throw new Error("El HTML generado no contiene el informe o sus scripts de interacción.");
 }
@@ -56,7 +67,16 @@ if (!html.includes("Multas oficiales") || !html.includes("<script")) {
 await writeFile(path.join(outputDir, "index.html"), html, "utf8");
 await writeFile(
   path.join(outputDir, ".htaccess"),
-  "Options -Indexes\nDirectoryIndex index.html\n",
+  [
+    "Options -Indexes",
+    "DirectoryIndex index.html",
+    "<IfModule mod_headers.c>",
+    "  <Files \"index.html\">",
+    "    Header set Cache-Control \"no-cache, no-store, must-revalidate\"",
+    "  </Files>",
+    "</IfModule>",
+    "",
+  ].join("\n"),
   "utf8",
 );
 
