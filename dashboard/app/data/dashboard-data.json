@@ -12,6 +12,7 @@
       "Velocidad"
     ],
     "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
+    "speedCaveat": "Para este informe se consideran graves los tramos de más de 30% sobre el límite y de más de 140 km/h. Es una definición editorial, no una calificación jurídica. La fuente no informa la velocidad exacta ni el límite de la vía.",
     "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
     "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
     "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
@@ -1160,6 +1161,250 @@
       "name": "Alcohol y drogas",
       "imputations": 1,
       "acts": 1
+    }
+  ],
+  "speedSummary": {
+    "acts": 15710,
+    "vehicles": 854,
+    "severeActs": 2095,
+    "severeShare": 13.3,
+    "overThirtyActs": 2077,
+    "over140Acts": 18,
+    "over140Vehicles": 13
+  },
+  "speedTiers": [
+    {
+      "key": "zeroToTenPercent",
+      "name": "De 0% a 10% sobre el límite",
+      "acts": 4381,
+      "vehicles": 692,
+      "severe": false
+    },
+    {
+      "key": "tenToThirtyPercent",
+      "name": "De 10% a 30% sobre el límite",
+      "acts": 8844,
+      "vehicles": 778,
+      "severe": false
+    },
+    {
+      "key": "overThirtyPercent",
+      "name": "Más de 30% y hasta 140 km/h",
+      "acts": 2077,
+      "vehicles": 467,
+      "severe": true
+    },
+    {
+      "key": "over140",
+      "name": "Más de 140 km/h",
+      "acts": 18,
+      "vehicles": 13,
+      "severe": true
+    },
+    {
+      "key": "upToTenArterial",
+      "name": "Hasta 10 km/h sobre el límite (arteria)",
+      "acts": 25,
+      "vehicles": 22,
+      "severe": false
+    },
+    {
+      "key": "tenToTwentyArterial",
+      "name": "Más de 10 y hasta 20 km/h (arteria)",
+      "acts": 19,
+      "vehicles": 13,
+      "severe": false
+    },
+    {
+      "key": "overTwentyArterial",
+      "name": "Más de 20 km/h y hasta 140 km/h (arteria)",
+      "acts": 5,
+      "vehicles": 5,
+      "severe": false
+    },
+    {
+      "key": "upToTwentyFastRoad",
+      "name": "Hasta 20 km/h sobre el límite (vía rápida)",
+      "acts": 285,
+      "vehicles": 89,
+      "severe": false
+    },
+    {
+      "key": "twentyToFortyFastRoad",
+      "name": "Más de 20 y hasta 40 km/h (vía rápida)",
+      "acts": 55,
+      "vehicles": 41,
+      "severe": false
+    },
+    {
+      "key": "overFortyFastRoad",
+      "name": "Más de 40 km/h y hasta 140 km/h (vía rápida)",
+      "acts": 1,
+      "vehicles": 1,
+      "severe": false
+    }
+  ],
+  "over140Vehicles": [
+    {
+      "plate": "AD669WT",
+      "make": "VOLKSWAGEN",
+      "model": "AMAROK",
+      "year": 2019,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 4,
+      "dates": [
+        "2020-03-23",
+        "2020-04-10",
+        "2020-05-01",
+        "2020-05-04"
+      ]
+    },
+    {
+      "plate": "AD512UP",
+      "make": "CITROEN",
+      "model": "C4 LOUNGE",
+      "year": 2019,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 3,
+      "dates": [
+        "2025-06-10",
+        "2025-07-06",
+        "2025-09-14"
+      ]
+    },
+    {
+      "plate": "AA814HD",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2016,
+      "ministry": "MDHYHGC - Ministerio de Desarrollo Humano y Hábitat",
+      "ministryFullName": "Ministerio de Desarrollo Humano y Hábitat",
+      "acts": 1,
+      "dates": [
+        "2020-07-12"
+      ]
+    },
+    {
+      "plate": "AC225JV",
+      "make": "CITROEN",
+      "model": "C4 LOUNGE",
+      "year": 2017,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 1,
+      "dates": [
+        "2025-02-25"
+      ]
+    },
+    {
+      "plate": "AC521GY",
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 1,
+      "dates": [
+        "2025-05-03"
+      ]
+    },
+    {
+      "plate": "AC521GZ",
+      "make": "FORD",
+      "model": "FOCUS",
+      "year": 2018,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 1,
+      "dates": [
+        "2023-11-19"
+      ]
+    },
+    {
+      "plate": "AD786VJ",
+      "make": "VOLKSWAGEN",
+      "model": "AMAROK",
+      "year": 2019,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 1,
+      "dates": [
+        "2021-06-04"
+      ]
+    },
+    {
+      "plate": "AD846QW",
+      "make": "CITROEN",
+      "model": "BERLINGO",
+      "year": 2019,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 1,
+      "dates": [
+        "2020-07-09"
+      ]
+    },
+    {
+      "plate": "AE942OP",
+      "make": "NISSAN",
+      "model": "SENTRA",
+      "year": 2021,
+      "ministry": "MJGGC - Jefatura de Gabinete de Ministros",
+      "ministryFullName": "Jefatura de Gabinete de Ministros",
+      "acts": 1,
+      "dates": [
+        "2025-10-19"
+      ]
+    },
+    {
+      "plate": "AE942OZ",
+      "make": "NISSAN",
+      "model": "SENTRA",
+      "year": 2021,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 1,
+      "dates": [
+        "2024-12-25"
+      ]
+    },
+    {
+      "plate": "AF384DM",
+      "make": "TOYOTA",
+      "model": "HILUX",
+      "year": 2022,
+      "ministry": "AJG - Jefatura de Gobierno",
+      "ministryFullName": "Jefatura de Gobierno",
+      "acts": 1,
+      "dates": [
+        "2025-01-21"
+      ]
+    },
+    {
+      "plate": "HTW332",
+      "make": "M.BENZ",
+      "model": "SPRINTER",
+      "year": 2009,
+      "ministry": "MJGC - Ministerio de Justicia",
+      "ministryFullName": "Ministerio de Justicia",
+      "acts": 1,
+      "dates": [
+        "2025-01-19"
+      ]
+    },
+    {
+      "plate": "NBB615",
+      "make": "VOLKSWAGEN",
+      "model": "VENTO",
+      "year": 2013,
+      "ministry": "MHFGC - Ministerio de Hacienda y Finanzas",
+      "ministryFullName": "Ministerio de Hacienda y Finanzas",
+      "acts": 1,
+      "dates": [
+        "2024-07-28"
+      ]
     }
   ],
   "ministries": [
@@ -14388,6 +14633,14 @@
       "unit": "",
       "data": "31,6% del total vigente",
       "finding": "La velocidad es el segundo grupo de infracciones más frecuente de la flota.",
+      "tone": "red"
+    },
+    {
+      "title": "Velocidades más graves",
+      "number": 2095,
+      "unit": " actas",
+      "data": "2.077 superan el límite en más de 30% y 18 registran más de 140 km/h",
+      "finding": "La fuente informa el tramo de velocidad, pero no la velocidad exacta registrada.",
       "tone": "red"
     },
     {

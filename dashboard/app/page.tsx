@@ -118,6 +118,15 @@ function OutsideMinistries() {
   </div>)}</div>;
 }
 
+function SpeedTierBars() {
+  const max = Math.max(...data.speedTiers.map((item) => item.acts));
+  return <div className="speed-tier-bars">{data.speedTiers.map((item) => <div className={`speed-tier-row ${item.severe ? "severe" : ""}`} key={item.key}>
+    <div><span>{item.name}</span><b>{nf.format(item.acts)}</b></div>
+    <div className="speed-tier-track"><span style={{ width: `${100 * item.acts / max}%` }} /></div>
+    <small>{nf.format(item.vehicles)} vehículos{item.severe ? " · tramo considerado grave en este informe" : ""}</small>
+  </div>)}</div>;
+}
+
 function RiskScatter({ vehicles }: { vehicles: Vehicle[] }) {
   const width = 900, height = 410, padX = 58, padY = 34;
   const maxActs = Math.max(...vehicles.map((vehicle) => vehicle.acts), 1);
@@ -180,6 +189,12 @@ export default function Home() {
     <section className="dashboard-section two-columns"><article className="panel"><div className="panel-heading"><div><span className="section-number">01</span><h2>¿Qué infracciones se repiten?</h2></div><div className="segmented"><button className={groupMode === "primary" ? "active" : ""} onClick={() => setGroupMode("primary")}>Grupo principal</button><button className={groupMode === "detected" ? "active" : ""} onClick={() => setGroupMode("detected")}>Todas las imputaciones</button></div></div><p className="panel-note">{groupMode === "primary" ? "Cada acta se cuenta una sola vez." : "Una misma acta puede aparecer en más de un grupo; sirve para ver conductas concurrentes."} En rojo, grupos incluidos en el indicador de riesgo.</p><HorizontalBars items={groupItems.slice(0,10)}/></article>
       <article className="panel evolution-panel"><div className="panel-heading"><div><span className="section-number">02</span><h2>¿Qué cambió entre cortes?</h2></div></div><p className="panel-note">La ausencia en el segundo corte no permite distinguir pago, anulación u otra causa.</p><div className="flow"><div><span>Persisten</span><strong>{nf.format(evolutionCaba.persiste ?? 0)}</strong><i className="steady"/></div><div><span>Nuevas</span><strong>{nf.format(evolutionCaba.nueva ?? 0)}</strong><i className="up"/></div><div><span>Ya no visibles</span><strong>{nf.format(evolutionCaba.ya_no_visible ?? 0)}</strong><i className="down"/></div></div><div className="outside-box"><span>Universo aparte</span><strong>{nf.format(data.kpis.currentOutsideActs)} actas fuera de CABA</strong><p>Se muestran como dato exploratorio porque la cobertura entre cortes no es suficientemente estable.</p></div></article>
     </section>
+
+    <section className="dashboard-section chapter-heading speed-heading"><span>Velocidades</span><h2>Cuánto se excedieron los vehículos oficiales</h2><p className="chapter-note">La descripción original permite distinguir tramos de exceso de velocidad. Este apartado usa el corte actual de CABA y cuenta cada acta una sola vez.</p><div className="speed-kpis"><Kpi value={data.speedSummary.acts} label="Actas por velocidad" note={`${nf.format(data.speedSummary.vehicles)} vehículos`}/><Kpi value={data.speedSummary.severeActs} label="Tramos graves" note={`${one.format(data.speedSummary.severeShare)}% de las actas por velocidad`}/><Kpi value={data.speedSummary.over140Acts} label="Más de 140 km/h" note={`${data.speedSummary.over140Vehicles} vehículos involucrados`}/></div></section>
+
+    <section className="dashboard-section panel wide speed-panel"><div className="panel-heading"><div><span className="section-number">V1</span><h2>Los tramos de velocidad</h2></div></div><p className="panel-note">Se destacan en rojo las actas que superan el límite en más de 30% y las que registran más de 140 km/h.</p><SpeedTierBars/><div className="severe-speed-callouts"><article><span>Más de 30% y hasta 140 km/h</span><strong>{nf.format(data.speedSummary.overThirtyActs)}</strong><p>actas vigentes</p></article><article><span>Más de 140 km/h</span><strong>{nf.format(data.speedSummary.over140Acts)}</strong><p>actas vigentes</p></article></div><div className="method-note"><b>Criterio.</b> {data.meta.speedCaveat}</div></section>
+
+    <section className="dashboard-section panel wide speed-panel over140-panel"><div className="panel-heading"><div><span className="section-number">V2</span><h2>Los vehículos con actas por más de 140 km/h</h2></div></div><p className="panel-note">Son <b>{nf.format(data.speedSummary.over140Acts)} actas</b> correspondientes a <b>{nf.format(data.speedSummary.over140Vehicles)} vehículos</b>. Se agrupan por patente y se muestran las fechas registradas.</p><div className="over140-list">{data.over140Vehicles.map((item, index) => <article key={item.plate}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{item.plate}</b><small>{item.make} {item.model} · {item.year ?? "año s/d"}</small><small>{item.ministryFullName}</small></div><div className="over140-dates">{item.dates.map((date) => <time key={date} dateTime={date}>{formatDay(date)}</time>)}</div><strong>{item.acts}<small> {item.acts === 1 ? "acta" : "actas"}</small></strong></article>)}</div></section>
 
     <section className="dashboard-section panel wide"><div className="panel-heading"><div><span className="section-number">03</span><h2>Mapa de riesgo por vehículo</h2></div><div className="legend"><i/> tamaño = actas nuevas · rojo = 50% o más de riesgo</div></div><p className="panel-note">Arriba: mayor proporción de actas con conductas de riesgo. A la derecha: más actas. Pasá el cursor por cada punto.</p><RiskScatter vehicles={vehicles}/><div className="method-note"><b>Indicador provisional.</b> {data.meta.riskCaveat}</div></section>
 

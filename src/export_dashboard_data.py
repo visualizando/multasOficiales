@@ -1,6 +1,7 @@
 """Exporta agregados del SQLite para el dashboard exploratorio.
 
-No publica filas individuales ni descripciones: solamente tablas resumen.
+No publica descripciones completas. La única apertura por vehículo corresponde
+a casos editoriales destacados y conserva únicamente datos ya públicos.
 """
 
 from __future__ import annotations
@@ -174,6 +175,97 @@ def main() -> None:
         FROM v_imputaciones_caba_actual
         GROUP BY grupo_detectado ORDER BY imputations DESC
     """)
+
+    speed_tier_definitions = [
+        ("zeroToTenPercent", "De 0% a 10% sobre el límite", False),
+        ("tenToThirtyPercent", "De 10% a 30% sobre el límite", False),
+        ("overThirtyPercent", "Más de 30% y hasta 140 km/h", True),
+        ("over140", "Más de 140 km/h", True),
+        ("upToTenArterial", "Hasta 10 km/h sobre el límite (arteria)", False),
+        ("tenToTwentyArterial", "Más de 10 y hasta 20 km/h (arteria)", False),
+        ("overTwentyArterial", "Más de 20 km/h y hasta 140 km/h (arteria)", False),
+        ("upToTwentyFastRoad", "Hasta 20 km/h sobre el límite (vía rápida)", False),
+        ("twentyToFortyFastRoad", "Más de 20 y hasta 40 km/h (vía rápida)", False),
+        ("overFortyFastRoad", "Más de 40 km/h y hasta 140 km/h (vía rápida)", False),
+    ]
+    speed_tiers = rows(connection, """
+        WITH classified AS (
+          SELECT patente,
+            CASE
+              WHEN descripcion_normalizada LIKE '%mas de 140km/h%'
+                OR descripcion_normalizada LIKE '%+ de 140 km/h%' THEN 'over140'
+              WHEN descripcion_normalizada LIKE '%30% mas de la velocidad permitida hasta 140km/h%' THEN 'overThirtyPercent'
+              WHEN descripcion_normalizada LIKE '%10% a 30% mas de la velocidad permitida%' THEN 'tenToThirtyPercent'
+              WHEN descripcion_normalizada LIKE '%0 a 10% mas de la velocidad permitida%' THEN 'zeroToTenPercent'
+              WHEN descripcion_normalizada LIKE '%hasta 10km/h de la maxima permitida para el tipo de arteria%' THEN 'upToTenArterial'
+              WHEN descripcion_normalizada LIKE '%mas de 10km/h y hasta 20km/h de la maxima permitida para el tipo de arteria%' THEN 'tenToTwentyArterial'
+              WHEN descripcion_normalizada LIKE '%mas 20km de la maxima permitida para el tipo de arteria y hasta 140 km/h%' THEN 'overTwentyArterial'
+              WHEN descripcion_normalizada LIKE '%hasta 20km/h de la maxima permitida en vias rapidas%' THEN 'upToTwentyFastRoad'
+              WHEN descripcion_normalizada LIKE '%mas de 20km/h y hasta 40km/h de la maxima permitida en vias rapidas%' THEN 'twentyToFortyFastRoad'
+              WHEN descripcion_normalizada LIKE '%mas de 40km/h de la maxima permitida en vias rapidas y hasta 140 km/h%' THEN 'overFortyFastRoad'
+              ELSE 'unclassified'
+            END AS tier
+          FROM v_multas_caba_actual
+          WHERE grupo_infraccion = 'Velocidad'
+        )
+        SELECT tier AS key, COUNT(*) AS acts, COUNT(DISTINCT patente) AS vehicles
+        FROM classified GROUP BY tier
+    """)
+    speed_tier_lookup = {item["key"]: item for item in speed_tiers}
+    if speed_tier_lookup.get("unclassified", {}).get("acts", 0):
+        raise ValueError("Hay actas de velocidad cuyo tramo no pudo clasificarse")
+    speed_tiers = [
+        {
+            "key": key,
+            "name": name,
+            "acts": speed_tier_lookup.get(key, {}).get("acts", 0),
+            "vehicles": speed_tier_lookup.get(key, {}).get("vehicles", 0),
+            "severe": severe,
+        }
+        for key, name, severe in speed_tier_definitions
+    ]
+    over_140_acts = rows(connection, """
+        SELECT m.patente AS plate, m.fecha_infraccion AS date,
+               v.marca AS make, v.modelo AS model, v.anio AS year,
+               v.ministerio AS ministry
+        FROM v_multas_caba_actual m
+        JOIN vehiculos v USING (patente)
+        WHERE m.descripcion_normalizada LIKE '%mas de 140km/h%'
+           OR m.descripcion_normalizada LIKE '%+ de 140 km/h%'
+        ORDER BY m.patente, m.fecha_infraccion
+    """)
+    over_140_by_vehicle: dict[str, dict] = {}
+    for act in over_140_acts:
+        vehicle = over_140_by_vehicle.setdefault(act["plate"], {
+            "plate": act["plate"],
+            "make": act["make"],
+            "model": act["model"],
+            "year": act["year"],
+            "ministry": act["ministry"],
+            "ministryFullName": full_ministry_name(act["ministry"]),
+            "acts": 0,
+            "dates": [],
+        })
+        vehicle["acts"] += 1
+        vehicle["dates"].append(act["date"][:10])
+    over_140_vehicles = sorted(
+        over_140_by_vehicle.values(),
+        key=lambda item: (-item["acts"], item["plate"]),
+    )
+    speed_total = sum(item["acts"] for item in speed_tiers)
+    speed_severe = sum(item["acts"] for item in speed_tiers if item["severe"])
+    speed_summary = {
+        "acts": speed_total,
+        "vehicles": scalar(connection, """
+            SELECT COUNT(DISTINCT patente) FROM v_multas_caba_actual
+            WHERE grupo_infraccion = 'Velocidad'
+        """),
+        "severeActs": speed_severe,
+        "severeShare": round(100 * speed_severe / speed_total, 1),
+        "overThirtyActs": speed_tier_lookup["overThirtyPercent"]["acts"],
+        "over140Acts": speed_tier_lookup["over140"]["acts"],
+        "over140Vehicles": len(over_140_vehicles),
+    }
 
     ministries = rows(connection, f"""
         WITH fleet AS (
@@ -416,6 +508,14 @@ def main() -> None:
             "tone": "red",
         },
         {
+            "title": "Velocidades más graves",
+            "number": speed_summary["severeActs"],
+            "unit": " actas",
+            "data": f'{es_number(speed_summary["overThirtyActs"])} superan el límite en más de 30% y {speed_summary["over140Acts"]} registran más de 140 km/h',
+            "finding": "La fuente informa el tramo de velocidad, pero no la velocidad exacta registrada.",
+            "tone": "red",
+        },
+        {
             "title": "Peajes y barreras",
             "number": group_lookup["Peajes y barreras de autopista"]["acts"],
             "unit": "",
@@ -511,6 +611,7 @@ def main() -> None:
             "scope": "Actas vigentes en el corte actual, universo CABA",
             "riskDefinition": sorted(RISK_GROUPS),
             "riskCaveat": "Indicador exploratorio: porcentaje de actas con al menos una conducta del conjunto de riesgo. No es una escala legal de gravedad.",
+            "speedCaveat": "Para este informe se consideran graves los tramos de más de 30% sobre el límite y de más de 140 km/h. Es una definición editorial, no una calificación jurídica. La fuente no informa la velocidad exacta ni el límite de la vía.",
             "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
             "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
             "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
@@ -525,6 +626,9 @@ def main() -> None:
         "fleetAgeByMinistry": fleet_age_by_ministry,
         "primaryGroups": primary_groups,
         "detectedGroups": detected_groups,
+        "speedSummary": speed_summary,
+        "speedTiers": speed_tiers,
+        "over140Vehicles": over_140_vehicles,
         "ministries": ministries,
         "evolution": evolution,
         "monthly": monthly,
