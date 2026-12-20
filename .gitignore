@@ -7,3 +7,8 @@ __pycache__/
 data/processed/*
 !data/processed/.gitkeep
 
+
+# Export completo: contiene registros internos y URLs firmadas; publicar solo agregados.
+data/raw/reporte_andy-completo.json
+data/raw/reporte_andy-completo.json.zip
+data/raw/__MACOSX/

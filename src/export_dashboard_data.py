@@ -458,9 +458,9 @@ def main() -> None:
     """)[0]
 
     time_values = rows(connection, """
-        SELECT substr(fecha_infraccion,12,5) AS time, COUNT(*) AS acts
+        SELECT substr(fecha_hora_local,12,5) AS time, COUNT(*) AS acts
         FROM v_multas_caba_actual
-        GROUP BY 1 ORDER BY acts DESC
+        WHERE fecha_hora_local IS NOT NULL GROUP BY 1 ORDER BY acts DESC
     """)
     weekend_acts = sum(item["acts"] for item in weekdays if item["sortOrder"] >= 6)
     temporal_summary = {
@@ -703,7 +703,33 @@ def main() -> None:
         },
     ]
 
+    hourly = rows(connection, """
+        SELECT substr(fecha_hora_local,12,2) AS hour, COUNT(*) AS acts
+        FROM v_multas_caba_actual WHERE fecha_hora_local IS NOT NULL
+        GROUP BY 1 ORDER BY 1
+    """)
+    metadata_summary = rows(connection, """
+        SELECT COUNT(lugar) AS actsWithPlace, COUNT(fecha_hora_local) AS actsWithTime,
+               MIN(consulta_fecha) AS firstQuery, MAX(consulta_fecha) AS lastQuery
+        FROM v_multas_caba_actual
+    """)[0]
+    recent_by_plate = {}
+    for act in rows(connection, """
+        WITH ranked AS (
+            SELECT patente AS plate, nro_acta AS number, date(fecha_infraccion) AS day,
+                   substr(fecha_hora_local,12,5) AS time, lugar AS place,
+                   descripcion AS description, monto AS amount,
+                   ROW_NUMBER() OVER (PARTITION BY patente ORDER BY fecha_infraccion DESC, nro_acta) AS position
+            FROM v_multas_caba_actual
+        ) SELECT plate, number, day, time, place, description, amount FROM ranked
+          WHERE position <= 5 ORDER BY plate, position
+    """):
+        recent_by_plate.setdefault(act.pop("plate"), []).append(act)
+    for vehicle in vehicles:
+        vehicle["recentActs"] = recent_by_plate.get(vehicle["plate"], [])
     payload = {
+        "hourly": hourly,
+        "metadataSummary": metadata_summary,
         "meta": {
             "title": "Multas de vehículos oficiales — explorador",
             "scope": "Actas vigentes en el corte actual, universo CABA",
@@ -713,7 +739,7 @@ def main() -> None:
             "redLightCaveat": "Para este informe, violar la luz roja se trata como una conducta vial grave por su potencial de daño. Es una definición editorial y no reemplaza la calificación jurídica de cada acta. Se cuenta una vez cada acta cuya descripción contiene 'Violar Luz Roja'.",
             "authoritiesCaveat": "Autoridades vinculadas según el padrón de autoridades superiores y funcionarios de 2025; su vigencia debe verificarse antes de publicar.",
             "fleetAgeCaveat": "Antigüedad estimada como 2026 menos el año de modelo informado; no representa necesariamente la fecha exacta de alta o incorporación a la flota.",
-            "timeCaveat": "La fuente no informa la hora real: todas las fechas fueron entregadas con 12:00. Ese valor se trata como relleno y no permite analizar horario laboral o nocturno.",
+            "timeCaveat": "Las horas provienen de las actas originales de CABA y están expresadas en hora local. No indican el motivo del viaje.",
             "dayCaveat": "El día de la semana se calcula a partir de la fecha de infracción. Una acta de fin de semana no demuestra por sí sola un uso indebido del vehículo.",
             "outsideCaveat": "Universo exploratorio separado: la cobertura de actas fuera de CABA no es suficientemente estable para compararla entre cortes ni permite reconstruir recorridos o motivos de uso.",
             "distanceCaveat": "Distancias en línea recta entre el centroide oficial de CABA y el centroide de cada municipio, según la API Georef Argentina. La etiqueta 'Provincia de Buenos Aires' es demasiado amplia para estimarla.",

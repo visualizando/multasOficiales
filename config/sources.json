@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "taxonomy": {
     "path": "config/taxonomia_infracciones.json"
   },
@@ -30,6 +30,13 @@
       "format": "csv",
       "encoding": "latin-1",
       "description": "Padrón 2025 de autoridades superiores y funcionarios del GCBA"
+    },
+    "completo": {
+      "path": "data/raw/reporte_andy-completo.json",
+      "format": "json",
+      "original_name": "reporte_andy-completo.json",
+      "description": "Respuestas originales de consultas del 5 de agosto de 2026; exportadas el 6 de octubre",
+      "extracted_at": "2026-08-05"
     }
   }
 }

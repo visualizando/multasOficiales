@@ -14,3 +14,6 @@ El pipeline calcula tamaño y SHA-256 de cada archivo y los guarda en la tabla
 Las fechas exactas de extracción no están en los archivos. Cuando se confirmen,
 deben cargarse en `config/sources.json` sin renombrar las fuentes.
 
+
+El archivo local reporte_andy-completo.json complementa el XLSX con las respuestas originales. Ver docs/integracion_reporte_completo.md. Debe estar disponible para regenerar la base; no se versiona por contener información operativa.
+

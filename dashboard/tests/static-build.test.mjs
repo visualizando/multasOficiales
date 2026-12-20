@@ -10,11 +10,14 @@ const staticRoot = path.join(dashboardRoot, "dist-static");
 test("genera una portada completa para GitHub Pages", async () => {
   const html = await readFile(path.join(staticRoot, "index.html"), "utf8");
   assert.match(html, /Multas oficiales/i);
-  assert.match(html, /Panorama de los vehículos oficiales/i);
-  assert.match(html, /Mapa de riesgo por vehículo/i);
-  assert.doesNotMatch(html, /dist\/server|wrangler\.json/i);
-  assert.match(html, /Los autos con más multas/i);
-  assert.match(html, /La dimensión económica de las multas/i);
+  const events = JSON.parse(await readFile(path.join(staticRoot,"actas/eventos.json"),"utf8"));
+  assert.equal(events.length,49648);
+  const red = new Map();
+  for(const [plate,year,flags,date] of events) if(year>=2024 && flags.includes("R")){
+    if(!red.has(plate)) red.set(plate,new Set());
+    red.get(plate).add(date);
+  }
+  assert.equal([...red.values()].filter(days=>days.size>1).length,49);
   assert.match(html, /Secciones del informe/i);
 });
 

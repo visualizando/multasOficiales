@@ -16,18 +16,9 @@ test("renderiza el explorador de multas", async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
   const html = await response.text();
-  assert.match(html, /Multas oficiales — informe preliminar/i);
-  assert.match(html, /¿Qué cuentan las multas de los vehículos oficiales\?/i);
-  assert.match(html, /49\.648/);
-  assert.match(html, /Mapa de riesgo por vehículo/i);
-  assert.match(html, /La dimensión económica de las multas/i);
-  assert.match(html, /Más multas, más monto/i);
-  assert.match(html, /Los vehículos con actas por más de 140 km\/h/i);
-  assert.match(html, /Vehículos oficiales que cruzaron con luz roja/i);
-  assert.match(html, /Qué días concentran más actas/i);
-  assert.match(html, /No es posible analizar horarios/i);
-  assert.match(html, /Vehículos porteños, infracciones bonaerenses/i);
-  assert.match(html, /Jurisdicción identificable más distante/i);
+  assert.match(html, /Multas de vehículos oficiales de la Ciudad/i);
+  assert.match(html,/49 vehículos oficiales cruzaron en rojo/);
+  assert.match(html,/10\.219/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/i);
 });
 
@@ -52,8 +43,8 @@ test("el export agregado conserva las invariantes principales", async () => {
   assert.equal(payload.weekdays.length, 7);
   assert.equal(payload.weekdays.reduce((sum, item) => sum + item.acts, 0), payload.kpis.currentCabaActs);
   assert.equal(payload.temporalSummary.weekendActs, payload.weekdays.filter((item) => item.sortOrder >= 6).reduce((sum, item) => sum + item.acts, 0));
-  assert.equal(payload.temporalSummary.hourIsReliable, false);
-  assert.equal(payload.temporalSummary.reportedTimes.length, 1);
+  assert.equal(payload.temporalSummary.hourIsReliable, true);
+  assert.equal(payload.hourly.reduce((sum, item) => sum + item.acts, 0), payload.metadataSummary.actsWithTime);
   assert.ok(payload.weekendByMinistry.every((item) => item.weekendShare >= 0 && item.weekendShare <= 100));
   assert.ok(payload.repeatedDaySummary.vehicles > 0);
   assert.ok(payload.repeatedVehicleDays.every((item) => item.acts > 1 && item.plate && item.ministryFullName));

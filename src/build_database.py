@@ -689,12 +689,12 @@ def file_inventory(
     records = []
     for source_id, source in config["sources"].items():
         path: Path = source["absolute_path"]
-        source_stats = stats[source_id]
+        source_stats = stats.get(source_id, {})
         records.append(
             {
                 "fuente_id": source_id,
                 "archivo": source["path"],
-                "nombre_original": source["original_name"],
+                "nombre_original": source.get("original_name", path.name),
                 "formato": source["format"],
                 "fecha_extraccion_declarada": source.get("extracted_at"),
                 "bytes": path.stat().st_size,
@@ -929,6 +929,10 @@ def main() -> None:
         config["sources"]["anterior"]
     )
     current, current_rejected, current_stats = load_current(config["sources"]["actual"])
+    from import_complete_report import enrich_current
+    complete_path = config["sources"]["completo"]["absolute_path"]
+    current, complete_metadata, complete_report = enrich_current(current, complete_path)
+    complete_report["sha256"] = sha256_file(complete_path)
     previous = enrich_penalties(previous, taxonomy)
     current = enrich_penalties(current, taxonomy)
     snapshots = pd.concat([previous, current], ignore_index=True)
@@ -963,6 +967,9 @@ def main() -> None:
         taxonomy,
         config["taxonomy"]["absolute_path"],
     )
+    with sqlite3.connect(DATABASE_PATH) as connection:
+        complete_metadata.to_sql("metadatos_actas", connection, index=False, if_exists="replace")
+    (PROCESSED_DIR / "reporte_integracion_json.json").write_text(json.dumps(complete_report, ensure_ascii=False, indent=2), encoding="utf-8")
     write_csv_gzip(snapshots, SNAPSHOTS_EXPORT)
     write_csv_gzip(evolution, EVOLUTION_EXPORT)
     write_csv_gzip(offenses, IMPUTATIONS_EXPORT)
@@ -976,6 +983,7 @@ def main() -> None:
         },
         "construido_utc": datetime.now(timezone.utc).isoformat(),
         "archivos": json.loads(inventory.to_json(orient="records", date_format="iso")),
+        "integracion_json": complete_report,
         "conteos": {
             "vehiculos": int(len(vehicles)),
             "multas_anterior": int(len(previous)),
@@ -1037,4 +1045,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
