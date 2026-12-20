@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -29,6 +29,15 @@ test("incluye todos los recursos locales referenciados por la portada", async ()
     .filter((value) => !value.startsWith("//"));
 
   assert.ok(references.length > 0);
+  const chunks = path.join(staticRoot, "_next/static/chunks");
+  for (const file of await readdir(chunks)) {
+    if (!file.endsWith(".js")) continue;
+    const js = await readFile(path.join(chunks, file), "utf8");
+    for (const [, dep] of js.matchAll(/"([^"]*?_next\/static\/[^"]+\.(?:js|css))"/g)) {
+      assert.ok(("/" + dep).startsWith(publicBase), dep);
+      await access(path.join(staticRoot, dep.slice(publicBase.length - 1)));
+    }
+  }
   for (const reference of new Set(references)) {
     const localReference = publicBase !== "/" && reference.startsWith(publicBase)
       ? reference.slice(publicBase.length)

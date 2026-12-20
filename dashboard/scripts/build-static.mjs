@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, lstat, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -54,6 +54,16 @@ let html = publicBase === "/" ? renderedHtml : renderedHtml.replace(
 // payload RSC. Si quedan apuntando a /_next, la página puede verse gracias al
 // HTML inicial pero no hidratar sus controles al publicarse en una subcarpeta.
 if (publicBase !== "/") {
+  // Vite prepends "/" to entries in its lazy preload dependency lists.
+  const chunks = path.join(outputDir, "_next/static/chunks");
+  for (const name of await readdir(chunks)) {
+    if (!name.endsWith(".js")) continue;
+    const file = path.join(chunks, name);
+    const js = await readFile(file, "utf8");
+    const fixed = js.replaceAll('"_next/static/', '"' + publicBase.slice(1) + '_next/static/');
+    if (fixed !== js) await writeFile(file, fixed);
+  }
+  html = html.replaceAll(/(?<![\w/])\/(favicon\.svg|og\.png)/g, publicBase + "$1");
   const protectedNextBase = "__MULTAS_STATIC_NEXT_BASE__";
   html = html
     .replaceAll(`${publicBase}_next/`, protectedNextBase)
